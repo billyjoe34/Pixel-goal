@@ -1058,16 +1058,6 @@ footer{bottom:4%}
         shape(v,0,.01,'u');shape(v,t+.1,.06,'o');shape(v,.85,.15,'u');v.g.setValueAtTime(0,0);v.g.setTargetAtTime(vol,t,.05);v.g.setTargetAtTime(0,.95+Math.random()*.3,.14);
       });
       clips.groan=level(oohs,.9);
-      // Our own terrace chant: a simple five-note call, twice, with claps between.
-      const beat=.46,tune=[[0,1,'o'],[1,1,'o'],[2,1.189,'e'],[3,1.122,'o'],[4,.891,'o']],long=beat*16;
-      const song=await render(long+.6,46,(v,f,vol)=>{
-        const base=f>170?220:110,off=(Math.random()-.5)*.07;v.g.setValueAtTime(0,0);
-        for(const bar of [0,8])for(const [b,p,w] of tune){
-          const t=Math.max(.01,(bar+b)*beat+.06+off);v.o.setTargetAtTime(base*p*(.985+Math.random()*.03),t,.025);shape(v,t,.02,w);v.g.setTargetAtTime(vol,t,.03);v.g.setTargetAtTime(0,t+beat*(b===4?1.3:.78),.05);
-        }
-      });
-      for(const bar of [0,8])for(const b of [6,6.5,7])claps(song,30,(bar+b)*beat+.03,(bar+b)*beat+.075,.3);
-      clips.chant=level(song,.85);
     }catch(e){console.warn('Crowd could not be built',e)}
   }
   let bed=null;
@@ -1078,7 +1068,7 @@ footer{bottom:4%}
   // Optional: files placed in a "sounds" folder beside index.html replace the built-in ones.
   function loadClips(){
     if(!/^https?:$/.test(location.protocol))return;
-    for(const name of ['crowd','cheer','groan','chant','whistle','kick','net','tackle'])fetch('sounds/'+name+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(d=>new Promise((ok,no)=>audioCtx.decodeAudioData(d,ok,no))).then(b=>{own2[name]=b;if(name==='crowd')startBed()}).catch(()=>{});
+    for(const name of ['crowd','cheer','groan','whistle','kick','net','tackle'])fetch('sounds/'+name+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(d=>new Promise((ok,no)=>audioCtx.decodeAudioData(d,ok,no))).then(b=>{own2[name]=b;if(name==='crowd')startBed()}).catch(()=>{});
   }
   function play(name,vol=1,rate=1){
     const b=own2[name]||clips[name];if(!audible()||!b)return false;
@@ -1090,7 +1080,6 @@ footer{bottom:4%}
     roar(){play('cheer',1.15);play('cheer',.6,.88)},
     groan(){play('groan',.75,.97+Math.random()*.06)},
     away(){play('cheer',.32,.92);play('groan',.5,.9)},
-    drums(){play('chant',.5);for(let i=0;i<16;i++)if(i%2===0||i%8===7)thump(104,42,.17,i%8?.13:.22,.06+i*.46)},
     clap(){play('cheer',.22,1.05)},
     slide(){if(own2.tackle)return play('tackle');hiss(1400,420,.26,.34,.6)}
   };
@@ -2021,7 +2010,6 @@ footer{bottom:4%}
     const close=1-clamp(Math.min(b.x,105-b.x)/38,0,1),late=m.minute>75&&Math.abs(m.home-m.away)<2?.22:0;
     if(m.phase!=='goal'){
       m.hype+=((b.x<52?close*.62:close*.35)+.14+late-m.hype)*dt*.7;m.away2+=((b.x>52?close*.6:.05)+.1-m.away2)*dt*.7;
-      if(m.clock>m.drumAt){m.drumAt=m.clock+15+Math.random()*12;if(m.hype<.7)sfx.drums()}
     }
     const whistler=m.refs[0];
     move(whistler,b.x+(b.x>52?-8:8),clamp(b.y-6,8,60),5.5,dt);
@@ -2399,7 +2387,7 @@ footer{bottom:4%}
     const view=p.n?p.view||'side':'side',front=view!=='side';
     const party=m.phase==='goal'&&p===m.scorer?p.side?'Arms Out':career().celebration:'',since=4.6-m.wait;
     const mate=m.phase==='goal'&&m.scorer&&p!==m.scorer&&p.side===m.scorer.side&&p.n&&dist(p,m.scorer)<7;
-    const aiming=m.pull>.05&&p===m.active&&m.owner===p,after=p===m.kicker&&m.phase==='play'?(m.time-m.release)/.3:1;
+    const aiming=m.pull>.05&&p===m.active&&m.owner===p,after=p===m.kicker&&m.phase==='play'?(m.time-m.release)/.44:1;
     ctx.scale(front?1:p.face,1);
     // Keeper dive and backflip rotate the whole body, eased in and out.
     const kp=keeperPose(p),lean=kp.e;
@@ -2430,13 +2418,17 @@ footer{bottom:4%}
       r(3,-4,3,4,trim);r(6,-3,3,2,skin);r(9,-3,2,2,kit);r(11,-4,2,3,boot);r(5,-6,3,2,skin);r(7,-8,2,3,kit);r(-3,-7+up,2,3,skin);
     }else{
       const g=p.stun>0?0:(p.pace||0)>.12?1:0,ball=p===m.owner,pose=((Math.round(p.step/(Math.PI/4))%8)+8)%8,frame=pose*Math.PI/4;
-      const wind=aiming?Math.round(m.pull*2)/2:0,hit=after<1?1-Math.floor(after*4)/4:0;
-      const top=g?[0,1,0,-1][pose%4]:(Math.sin(m.clock*2.6+p.n)>.6?1:0);
+      // Kick frames: strike, follow-through, off the ground, landing.
+      const back=aiming?Math.min(3,Math.ceil(m.pull*3)):0,kf=after<.13?0:after<.36?1:after<.64?2:after<1?3:-1,wind=0,hit=0;
+      const SWING=[[-1,-5,-4,-4],[-2,-6,-7,-6],[-2,-6,-6,-9]],STRIKE=[[3,-5,7,-1],[4,-7,10,-6],[4,-8,8,-10],[3,-5,4,-1]],PLANT=[[1,-4,0,0],[1,-4,1,0],[0,-5,-2,-2],[-1,-4,-4,-1]];
+      const top=kf>=0?[0,-1,-2,1][kf]:back?0:g?(ball?[0,1,0,0]:[0,1,0,-1])[pose%4]:(Math.sin(m.clock*2.6+p.n)>.6?1:0);
       // [knee x, knee y, foot x, foot y] through one stride, front reach first.
       const RUN=[[3,-5,6,-1],[2,-4,3,0],[0,-4,0,0],[-1,-4,-4,-1],[-2,-4,-7,-3],[-1,-5,-6,-6],[2,-6,-2,-5],[4,-6,3,-4]];
+      // On the ball: shorter steps, higher knees, toe reaching for the next touch.
+      const TOUCH=[[3,-6,5,-2],[2,-5,4,0],[1,-4,1,0],[0,-4,-2,0],[-1,-4,-5,-2],[0,-5,-4,-5],[2,-7,0,-5],[4,-7,3,-4]];
       const HAND=[[-4,-11],[-3,-10],[-1,-9],[2,-10],[5,-12],[4,-11],[1,-9],[-2,-10]];
       const bone=(x0,y0,x1,y1,c)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0),1);for(let i=0;i<=n;i++)r(x0+(x1-x0)*i/n-1,y0+(y1-y0)*i/n-1,2,2,c)};
-      const L=front?0:p.stun>0?-2:g?ball?1:2:-wind,H=front?0:L+(g?1:0);
+      const L=front?0:p.stun>0?-2:kf>=0?[1,-1,-2,1][kf]:back?1:g?ball?1:2:0,H=front?0:kf>=0?L+[1,1,1,1][kf]:L+(g||back?1:0);
       const limb=i=>{
         const ph=frame+(i>0?Math.PI:0);
         if(i>0&&wind)return [-1.2*wind,3*wind];
@@ -2447,14 +2439,19 @@ footer{bottom:4%}
         const [q,lift]=limb(i),far=i<0&&!front,sk=far?dark:skin;
         if(front){
           const x=i*2-1,k=g?[0,0,0,1,2,4,4,2][(pose+(i>0?0:4))%8]:Math.max(0,q)*3;
+          if(i>0&&(back||kf>=0&&kf<3)){
+            // Seen from in front or behind: the leg swings toward or away from us.
+            const away=view==='back',up=back?[2,4,5][back-1]:away?[1,5,6][kf]:[0,2,3][kf],out=kf>0?1:0;
+            r(x+out,-8,2,3,sk);r(x+out,-5-up,2,3,kit);r(x+out-(away?0:1),-2-up,away?2:3,away?2:3,boot);return;
+          }
           r(x,-8,2,3,sk);r(x,-5-k,2,3,kit);r(x,-2-k,2,2,boot);return;
         }
-        let k=RUN[(pose+(i>0?0:4))%8];
+        let k=(ball&&!back?TOUCH:RUN)[(pose+(i>0?0:4))%8];
         if(!g)k=[i,-4,i*2,0];
-        if(i>0&&wind)k=wind>.6?[-2,-5,-7,-6]:[-1,-4,-4,-3];
-        else if(i>0&&hit)k=hit>.6?[4,-7,9,-6]:hit>.3?[3,-6,7,-3]:[2,-5,4,-1];
+        if(kf>=0)k=i>0?STRIKE[kf]:PLANT[kf];
+        else if(back)k=i>0?SWING[back-1]:[1,-4,2,0];
         // On the ball he shortens his stride and stays over it.
-        const w=ball&&g&&!m.run?.sprint?.8:1,kx=Math.round(k[0]*w),fx=Math.round(k[2]*w);
+        const w=1,kx=Math.round(k[0]*w),fx=Math.round(k[2]*w);
         bone(0,-8,kx,k[1],sk);bone(kx,k[1],fx,k[3]-2,sk);
         r(fx-1,k[3]-4,2,3,kit);r(fx-1,k[3]-2,4,2,boot);
       };
@@ -2466,6 +2463,9 @@ footer{bottom:4%}
         if(m.held?.p===p&&!front){r(L+1,y+1,5,2,kit);r(L+5,y+1,2,3,'#f3efdc');return}
         if(party==='Badge Kiss'&&i>0){r(L+1,y,3,2,kit);r(L+2,y-2,2,2,skin);return}
         if(front){r(i*4-1,y,2,3-(q>.4?1:0),kit);r(i*4-1,y+3-(q>.4?1:0),2,2,skin);return}
+        // The arm opposite the kicking leg swings through for balance.
+        const K=kf>=0?(i<0?[[5,-12],[7,-14],[6,-15],[3,-11]]:[[-6,-12],[-7,-11],[-6,-9],[-4,-10]])[kf]:back?(i<0?[[4,-11],[6,-13],[7,-14]]:[[-5,-11],[-7,-13],[-7,-14]])[back-1]:null;
+        if(K){const hx=L+K[0],hy=top+K[1],ex=Math.round((L+hx)/2),ey=Math.round((y+hy)/2)+1;bone(L,y+1,ex,ey,kit);bone(ex,ey,hx,hy,sk);return}
         const h=g?HAND[(pose+(i>0?0:4))%8]:[i*2,-9],hx=L+h[0]+(ball&&g?Math.sign(h[0]):0),hy=top+h[1]-(ball&&g?1:0),ex=Math.round((L+hx)/2)-(h[0]>0?0:1),ey=Math.round((y+hy)/2)+1;
         bone(L,y+1,ex,ey,kit);bone(ex,ey,hx,hy,sk);
       };
@@ -2482,7 +2482,7 @@ footer{bottom:4%}
       else{
         r(hx,hy-1,5,p.n%5===1?1:2,hair);
         if(front){r(hx,hy,1,2,hair);r(hx+4,hy,1,2,hair);r(hx+1,hy+2,1,1,ink,1);r(hx+3,hy+2,1,1,ink,1)}
-        else{r(hx,hy,1,3,hair);r(hx+3,hy+2,1,1,ink,1);r(hx+1,hy+3,1,1,dark,1)}
+        else{const down=ball&&(g||back)?1:0;r(hx,hy,1,3,hair);r(hx+3,hy+2+down,1,1,ink,1);r(hx+1,hy+3,1,1,dark,1)}
       }
       if(p.n%5===2){r(hx-1,hy-2,7,3,hair);if(view!=='front')r(hx-1,hy,2,4,hair)}
       if(p.n%5===4)r(hx,hy+1,5,1,boot,1);
