@@ -1,1 +1,875 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0d1420" />
+  <title>Pixel Goal — 2D Career MVP</title>
+  <style>
+    :root {
+      --bg: #0c121b;
+      --panel: #141e2e;
+      --panel-2: #1c2a40;
+      --line: rgba(255,255,255,0.14);
+      --text: #f3f7fc;
+      --muted: #9eb0c7;
+      --accent: #38d98a;
+      --gold: #ffd43b;
+      --danger: #ff6b6b;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; height: 100%; width: 100%;
+      background: var(--bg); color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      overflow: hidden;
+    }
+    #app { display: flex; flex-direction: column; height: 100%; max-width: 960px; margin: 0 auto; }
+    header {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 12px; background: var(--panel); border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+    .brand { font-weight: 800; letter-spacing: 0.5px; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+    .pill {
+      background: rgba(255,255,255,0.08); border: 1px solid var(--line);
+      padding: 4px 8px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    }
+    .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    button, select, textarea {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
+      border-radius: 8px; padding: 7px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    button.primary { background: #1f7a4c; border-color: var(--accent); }
+    button.warn { background: #6b242c; border-color: var(--danger); }
+    button.active { outline: 2px solid var(--gold); }
+    main { position: relative; flex: 1; min-height: 0; overflow-y: auto; padding: 12px; }
+    .screen { display: none; flex-direction: column; gap: 12px; height: 100%; }
+    .screen.active { display: flex; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .muted { color: var(--muted); font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+    .meters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .meter { background: var(--panel-2); border-radius: 8px; padding: 8px; font-size: 12px; }
+    .bar { height: 6px; background: rgba(255,255,255,0.12); border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .bar > i { display: block; height: 100%; background: var(--accent); }
+    .nav-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .subpanel { display: none; }
+    .subpanel.active { display: block; }
 
+    /* Match Screen */
+    #matchScreen { padding: 0; gap: 0; }
+    #matchHud {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 10px; background: rgba(12,18,27,0.92); border-bottom: 1px solid var(--line);
+      font-size: 12px; flex-wrap: wrap; z-index: 3;
+    }
+    .hud-score { font-weight: 800; background: #101826; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--line); }
+    #canvasWrap { position: relative; flex: 1; min-height: 0; touch-action: none; }
+    canvas { width: 100%; height: 100%; display: block; }
+    .banner {
+      position: absolute; top: 14%; left: 50%; transform: translateX(-50%);
+      background: rgba(10,16,26,0.9); border: 2px solid var(--gold); color: var(--gold);
+      padding: 8px 18px; border-radius: 10px; font-weight: 900; font-size: 18px;
+      letter-spacing: 1px; pointer-events: none; display: none; z-index: 5;
+    }
+    #matchBottom {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 10px; background: var(--panel); border-top: 1px solid var(--line); z-index: 3;
+    }
+    .stamina-box { flex: 1; max-width: 240px; font-size: 11px; }
+    .overlay-modal {
+      position: fixed; inset: 0; background: rgba(5,9,15,0.82); display: none;
+      align-items: center; justify-content: center; padding: 16px; z-index: 20;
+    }
+    .overlay-modal.open { display: flex; }
+    .modal-card { width: 100%; max-width: 440px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .pen-targets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .toast {
+      position: fixed; bottom: 68px; left: 50%; transform: translateX(-50%);
+      background: #101927; border: 1px solid var(--accent); color: var(--text);
+      padding: 6px 12px; border-radius: 8px; font-size: 12px; display: none; z-index: 30;
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">⚽ PIXEL GOAL <span class="pill" id="slotBadge">SLOT 1</span></div>
+    <div class="row">
+      <span class="pill" id="audioHint">Audio: Ready (Silent switch mutes iOS)</span>
+      <button id="toggleSoundBtn" type="button">Sound: ON</button>
+      <button id="homeBtn" type="button">Slots</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. SAVE SLOTS -->
+    <section id="slotsScreen" class="screen active">
+      <div class="card">
+        <h2 style="margin:0">Career Save Slots</h2>
+        <div class="muted">100% offline local save (versioned schema + JSON export/import). Pick a slot to start High School career.</div>
+        <div class="grid-2" id="slotsGrid"></div>
+      </div>
+      <div class="card">
+        <strong>Save Backup (JSON)</strong>
+        <div class="row">
+          <button id="exportSaveBtn" type="button">Export Active Slot JSON</button>
+          <button id="importToggleBtn" type="button">Import JSON</button>
+        </div>
+        <textarea id="jsonBox" rows="3" placeholder="Paste exported save JSON here to restore..." style="display:none; width:100%;"></textarea>
+        <button id="importApplyBtn" class="primary" type="button" style="display:none; align-self:flex-start;">Apply Import</button>
+      </div>
+    </section>
+
+    <!-- 2. NEW CAREER SETUP -->
+    <section id="setupScreen" class="screen">
+      <div class="card">
+        <h2 style="margin:0">Start New Career — High School</h2>
+        <div class="muted">Ratings reflect MaxPreps-style tier, prestige, and momentum. Future seasons evolve with controlled randomness.</div>
+        <label class="muted">Player Name</label>
+        <input id="playerNameInput" value="C. Tontini" style="background:var(--panel-2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px;" />
+        <label class="muted">Select US High School</label>
+        <select id="schoolSelect"></select>
+        <div id="schoolPreview" class="muted"></div>
+        <div class="row">
+          <button id="createCareerBtn" class="primary" type="button">Create & Enter Career Hub</button>
+          <button id="cancelSetupBtn" type="button">Back</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. CAREER HUB -->
+    <section id="hubScreen" class="screen">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <div>
+            <strong id="hubTitle">School Name</strong>
+            <div class="muted" id="hubMeta">Week 1 • HS District • Rank #1</div>
+          </div>
+          <button id="continueMatchBtn" class="primary" type="button">CONTINUE (NEXT GAME)</button>
+        </div>
+        <div class="meters">
+          <div class="meter">FANS <span id="mFans">50%</span><div class="bar"><i id="bFans" style="width:50%"></i></div></div>
+          <div class="meter">MORALE <span id="mMorale">70%</span><div class="bar"><i id="bMorale" style="width:70%"></i></div></div>
+          <div class="meter">CND <span id="mCnd">90%</span><div class="bar"><i id="bCnd" style="width:90%"></i></div></div>
+        </div>
+        <div class="nav-tabs">
+          <button class="active" data-tab="tableTab" type="button">TABLE</button>
+          <button data-tab="officeTab" type="button">OFFICE</button>
+          <button data-tab="teamTab" type="button">TEAM</button>
+          <button data-tab="storeTab" type="button">STORE</button>
+        </div>
+      </div>
+
+      <div id="tableTab" class="card subpanel active">
+        <strong>League Standings</strong>
+        <table>
+          <thead><tr><th>#</th><th>School</th><th>OVR</th><th>W-D-L</th><th>PTS</th></tr></thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+
+      <div id="officeTab" class="card subpanel">
+        <strong>Manager’s Office & In-Season Recruiting</strong>
+        <div id="recruitingList" class="grid-2"></div>
+        <div class="muted" id="trophySummary">Trophies: None yet</div>
+      </div>
+
+      <div id="teamTab" class="card subpanel">
+        <strong>Star Player & Celebration</strong>
+        <div id="playerCardText" class="muted"></div>
+        <div class="row">
+          <label class="muted">Celebration:</label>
+          <select id="celebSelect">
+            <option value="Knee Slide">Knee Slide</option>
+            <option value="Arms Out">Arms Out</option>
+            <option value="Badge Kiss">Badge Kiss</option>
+            <option value="Backflip">Backflip</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="storeTab" class="card subpanel">
+        <strong>Booster & Recovery Store</strong>
+        <div class="row">
+          <button id="buyRecoveryBtn" type="button">Team Recovery (+25 CND, 100 RP)</button>
+          <button id="buyScoutBtn" type="button">Scout Boost (+15% Offer Interest, 150 RP)</button>
+        </div>
+        <div class="muted" id="rpLabel">Recruit Points: 200 RP</div>
+      </div>
+    </section>
+
+    <!-- 4. NEXT GAME PRE-MATCH -->
+    <section id="preMatchScreen" class="screen">
+      <div class="card">
+        <h2 style="margin:0" id="preTitle">NEXT GAME</h2>
+        <div class="muted" id="preDetails"></div>
+        <div class="row">
+          <label class="muted">Kit:</label>
+          <select id="kitSelect">
+            <option value="home">Home Kit</option>
+            <option value="away">Away Kit</option>
+            <option value="alt">Blackout Alt</option>
+          </select>
+          <label class="muted">Formation:</label>
+          <select id="formationSelect">
+            <option value="4-3-3">4-3-3</option>
+            <option value="4-4-2">4-4-2</option>
+            <option value="3-5-2">3-5-2</option>
+          </select>
+          <label class="muted">Kickoff Time:</label>
+          <select id="timeSlotSelect">
+            <option value="morning">Morning (Day, Lights Off)</option>
+            <option value="sunset">Sunset (Dusk -> Night)</option>
+            <option value="night">Night (Lights On)</option>
+          </select>
+        </div>
+        <div class="row">
+          <button id="kickoffBtn" class="primary" type="button">KICK OFF (1-Match MVP)</button>
+          <button id="backHubBtn" type="button">Back to Hub</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. MATCH VIEW -->
+    <section id="matchScreen" class="screen">
+      <div id="matchHud">
+        <div class="hud-score" id="hudScore">HOME 0 - 0 AWAY | 00'</div>
+        <div class="row">
+          <span class="pill" id="hudTime">DAY</span>
+          <button id="setPieceBtn" type="button">Free Kick</button>
+          <button id="shootActionBtn" class="primary" type="button">SHOOT</button>
+          <button id="shootoutBtn" type="button">Shootout</button>
+          <button id="fullTimeBtn" type="button">Full Time</button>
+        </div>
+      </div>
+      <div id="canvasWrap">
+        <div class="banner" id="matchBanner">GOAL!</div>
+        <canvas id="pitchCanvas"></canvas>
+      </div>
+      <div id="matchBottom">
+        <div class="stamina-box">
+          <div id="staminaLabel">STAMINA 100% • SPD 84 DRB 86 TCK 72 TEC 82</div>
+          <div class="bar"><i id="staminaBar" style="width:100%"></i></div>
+        </div>
+        <div class="muted">Swipe: Move/Tackle • 2xSwipe: Burst • Tap: Stop • Drag-back: Pass</div>
+      </div>
+    </section>
+
+    <!-- 6. POST-MATCH SUMMARY -->
+    <section id="postMatchScreen" class="screen">
+      <div class="card">
+        <h2 style="margin:0">Full Time — Saved</h2>
+        <div id="postSummaryText" class="muted"></div>
+        <div class="row">
+          <button id="postReturnHubBtn" class="primary" type="button">Save & Return to Career Hub</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- FC-Style Penalty Shootout Modal -->
+<div class="overlay-modal" id="penModal">
+  <div class="modal-card">
+    <h3 style="margin:0">Penalty Shootout (FC Close-Up)</h3>
+    <div class="muted" id="penScoreText">Score: 0 - 0 • Round 1/5</div>
+    <div class="pen-targets">
+      <button data-spot="top-left" type="button">Top Left</button>
+      <button data-spot="top-mid" type="button">Top Mid</button>
+      <button data-spot="top-right" type="button">Top Right</button>
+      <button data-spot="low-left" type="button">Low Left</button>
+      <button data-spot="low-mid" type="button">Low Mid</button>
+      <button data-spot="low-right" type="button">Low Right</button>
+    </div>
+    <div class="bar"><i id="penTimingBar" style="width:50%; background:var(--gold);"></i></div>
+    <div class="muted" id="penResultText">Pick a corner while the timing bar is near center.</div>
+    <button id="closePenBtn" type="button">Exit Shootout</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const SAVE_KEY = 'pixel_goal_career_v1';
+  const HS_SCHOOLS = [
+    { id: 'sc-wilson', name: 'Wilson HS', abbr: 'WIL', state: 'SC', league: 'SC-5A', primary: '#b91c1c', secondary: '#f8fafc', rating: 84, prestige: 80, momentum: 2 },
+    { id: 'tx-allen', name: 'Allen HS', abbr: 'ALN', state: 'TX', league: 'TX-6A', primary: '#1d4ed8', secondary: '#dc2626', rating: 92, prestige: 95, momentum: 4 },
+    { id: 'ca-mater', name: 'Mater Dei', abbr: 'MD', state: 'CA', league: 'CA-SS', primary: '#7f1d1d', secondary: '#facc15', rating: 91, prestige: 94, momentum: 3 },
+    { id: 'fl-sta', name: 'St. Thomas Aquinas', abbr: 'STA', state: 'FL', league: 'FL-7A', primary: '#0f172a', secondary: '#ef4444', rating: 90, prestige: 92, momentum: 1 },
+    { id: 'oh-stx', name: 'St. Xavier', abbr: 'STX', state: 'OH', league: 'OH-D1', primary: '#1e3a8a', secondary: '#e2e8f0', rating: 87, prestige: 88, momentum: 0 },
+    { id: 'ga-buford', name: 'Buford HS', abbr: 'BUF', state: 'GA', league: 'GA-7A', primary: '#1e40af', secondary: '#f59e0b', rating: 86, prestige: 83, momentum: 2 }
+  ];
+  const COLLEGES = [
+    { name: 'Clemson Univ.', minOvr: 82, interest: 45, offered: false },
+    { name: 'Wake Forest', minOvr: 79, interest: 58, offered: false },
+    { name: 'UNC Chapel Hill', minOvr: 85, interest: 32, offered: false },
+    { name: 'SMU Academy', minOvr: 76, interest: 66, offered: false }
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  const toast = (msg) => {
+    const el = $('toast');
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => { el.style.display = 'none'; }, 2100);
+  };
+
+  // Single unlocked Web Audio context
+  let audioCtx = null, soundOn = true;
+  function unlockAudio() {
+    if (!soundOn) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  }
+  function tone(freq, dur = 0.08, type = 'triangle') {
+    if (!soundOn || !audioCtx || audioCtx.state !== 'running') return;
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    g.gain.setValueAtTime(0.07, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(g); g.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + dur);
+  }
+
+  function defaultStore() {
+    return { activeSlot: 0, slots: [null, null, null] };
+  }
+  function loadStore() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+      if (parsed && Array.isArray(parsed.slots)) return parsed;
+    } catch {}
+    return defaultStore();
+  }
+  let store = loadStore();
+  let activeSlotIdx = store.activeSlot || 0;
+  let pendingSetupSlot = 0;
+
+  function saveStore() {
+    store.activeSlot = activeSlotIdx;
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(store)); } catch {}
+  }
+  function career() { return store.slots[activeSlotIdx]; }
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    $(id).classList.add('active');
+    if (id === 'matchScreen') resizeCanvas();
+  }
+
+  function renderSlots() {
+    $('slotBadge').textContent = `SLOT ${activeSlotIdx + 1}`;
+    const grid = $('slotsGrid');
+    grid.innerHTML = '';
+    store.slots.forEach((slot, i) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      if (!slot) {
+        card.innerHTML = `<strong>Slot ${i + 1}</strong><div class="muted">Empty</div>
+          <div class="row"><button class="primary" data-new="${i}">START NEW GAME</button></div>`;
+      } else {
+        card.innerHTML = `<strong>Slot ${i + 1}: ${slot.school.name}</strong>
+          <div class="muted">${slot.playerName} • Wk ${slot.week} • RP ${slot.rp}</div>
+          <div class="row">
+            <button class="primary" data-load="${i}">LOAD</button>
+            <button data-new="${i}">NEW</button>
+            <button class="warn" data-del="${i}">DELETE</button>
+          </div>`;
+      }
+      grid.appendChild(card);
+    });
+    grid.querySelectorAll('[data-new]').forEach(b => b.onclick = () => {
+      pendingSetupSlot = Number(b.dataset.new);
+      showScreen('setupScreen');
+    });
+    grid.querySelectorAll('[data-load]').forEach(b => b.onclick = () => {
+      activeSlotIdx = Number(b.dataset.load);
+      saveStore();
+      renderHub();
+      showScreen('hubScreen');
+    });
+    grid.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+      store.slots[Number(b.dataset.del)] = null;
+      saveStore();
+      renderSlots();
+      toast('Slot deleted');
+    });
+  }
+
+  // Populate HS selector
+  const schoolSelect = $('schoolSelect');
+  HS_SCHOOLS.forEach((s, i) => {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = `${s.name} (${s.state}) — OVR ${s.rating}`;
+    schoolSelect.appendChild(opt);
+  });
+  function updateSchoolPreview() {
+    const s = HS_SCHOOLS[Number(schoolSelect.value)];
+    $('schoolPreview').textContent = `League: ${s.league} • Prestige: ${s.prestige} • Momentum: ${s.momentum >= 0 ? '+' : ''}${s.momentum}`;
+  }
+  schoolSelect.onchange = updateSchoolPreview;
+  updateSchoolPreview();
+
+  $('createCareerBtn').onclick = () => {
+    const base = HS_SCHOOLS[Number(schoolSelect.value)];
+    const table = HS_SCHOOLS.map(s => ({
+      id: s.id, name: s.name, abbr: s.abbr, primary: s.primary, secondary: s.secondary,
+      rating: s.rating, w: 0, d: 0, l: 0, pts: 0
+    }));
+    store.slots[pendingSetupSlot] = {
+      playerName: $('playerNameInput').value.trim() || 'C. Tontini',
+      school: { ...base },
+      week: 1,
+      fans: 55, morale: 75, condition: 95,
+      rp: 200,
+      celebration: 'Knee Slide',
+      kit: 'home',
+      formation: '4-3-3',
+      timeSlot: 'morning',
+      trophies: [],
+      stats: { spd: 84, drb: 86, tck: 72, tec: 82 },
+      recruiting: COLLEGES.map(c => ({ ...c })),
+      table,
+      lastMatch: null
+    };
+    activeSlotIdx = pendingSetupSlot;
+    saveStore();
+    renderHub();
+    showScreen('hubScreen');
+    toast('New High School career created');
+  };
+
+  function renderHub() {
+    const c = career();
+    if (!c) return showScreen('slotsScreen');
+    $('slotBadge').textContent = `SLOT ${activeSlotIdx + 1}`;
+    const sorted = [...c.table].sort((a, b) => b.pts - a.pts || b.rating - a.rating);
+    const rank = sorted.findIndex(t => t.id === c.school.id) + 1;
+    $('hubTitle').textContent = `${c.school.name} (${c.school.abbr})`;
+    $('hubMeta').textContent = `Week ${c.week} • ${c.school.league} • Rank #${rank} • OVR ${c.school.rating}`;
+    $('mFans').textContent = `${c.fans}%`; $('bFans').style.width = `${c.fans}%`;
+    $('mMorale').textContent = `${c.morale}%`; $('bMorale').style.width = `${c.morale}%`;
+    $('mCnd').textContent = `${c.condition}%`; $('bCnd').style.width = `${c.condition}%`;
+    $('rpLabel').textContent = `Recruit Points: ${c.rp} RP`;
+    $('celebSelect').value = c.celebration;
+    $('trophySummary').textContent = `Trophies: ${c.trophies.length ? c.trophies.join(', ') : 'None yet'}`;
+    $('playerCardText').textContent = `${c.playerName} • SPD ${c.stats.spd} • DRB ${c.stats.drb} • TCK ${c.stats.tck} • TEC ${c.stats.tec}`;
+
+    $('tableBody').innerHTML = sorted.map((t, idx) =>
+      `<tr style="${t.id === c.school.id ? 'background:rgba(56,217,138,0.14)' : ''}">
+        <td>${idx + 1}</td><td>${t.name}</td><td>${t.rating}</td><td>${t.w}-${t.d}-${t.l}</td><td>${t.pts}</td>
+      </tr>`).join('');
+
+    $('recruitingList').innerHTML = c.recruiting.map((r, i) => `
+      <div class="card" style="padding:10px; background:var(--panel-2);">
+        <strong>${r.name}</strong>
+        <div class="muted">Interest: ${r.interest}% ${r.offered ? '• OFFER READY' : ''}</div>
+        <div class="bar"><i style="width:${r.interest}%"></i></div>
+        <button data-fav="${i}" type="button">Favor (+8%)</button>
+      </div>`).join('');
+    $('recruitingList').querySelectorAll('[data-fav]').forEach(btn => {
+      btn.onclick = () => {
+        const rec = c.recruiting[Number(btn.dataset.fav)];
+        rec.interest = Math.min(100, rec.interest + 8);
+        if (rec.interest >= 85) rec.offered = true;
+        saveStore(); renderHub(); toast(`Favored ${rec.name}`);
+      };
+    });
+  }
+
+  document.querySelectorAll('.nav-tabs button').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.nav-tabs button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.subpanel').forEach(p => p.classList.remove('active'));
+      $(btn.dataset.tab).classList.add('active');
+    };
+  });
+
+  $('celebSelect').onchange = () => { career().celebration = $('celebSelect').value; saveStore(); };
+  $('buyRecoveryBtn').onclick = () => {
+    const c = career();
+    if (c.rp < 100) return toast('Not enough RP');
+    c.rp -= 100; c.condition = Math.min(100, c.condition + 25); saveStore(); renderHub(); toast('Team recovered');
+  };
+  $('buyScoutBtn').onclick = () => {
+    const c = career();
+    if (c.rp < 150) return toast('Not enough RP');
+    c.rp -= 150;
+    c.recruiting.forEach(r => { r.interest = Math.min(100, r.interest + 15); if (r.interest >= 85) r.offered = true; });
+    saveStore(); renderHub(); toast('Scouts boosted');
+  };
+
+  $('continueMatchBtn').onclick = () => {
+    const c = career();
+    const opp = c.table.find(t => t.id !== c.school.id) || c.table[0];
+    $('preTitle').textContent = `WEEK ${c.week}: ${c.school.abbr} vs ${opp.abbr}`;
+    $('preDetails').textContent = `${c.school.name} (OVR ${c.school.rating}) vs ${opp.name} (OVR ${opp.rating}) • Crest painted on midfield & boards`;
+    $('kitSelect').value = c.kit;
+    $('formationSelect').value = c.formation;
+    $('timeSlotSelect').value = c.timeSlot;
+    showScreen('preMatchScreen');
+  };
+  $('backHubBtn').onclick = () => showScreen('hubScreen');
+
+  // Match engine (1-match MVP)
+  const canvas = $('pitchCanvas');
+  const ctx = canvas.getContext('2d');
+  let match = null, rafId = null, penTimer = 0, penPhase = 0, penHome = 0, penAway = 0, penRound = 1;
+
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, canvas.clientWidth * dpr);
+    canvas.height = Math.max(1, canvas.clientHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resizeCanvas);
+
+  function showBanner(text, ms = 1300) {
+    const b = $('matchBanner');
+    b.textContent = text;
+    b.style.display = 'block';
+    clearTimeout(showBanner._t);
+    showBanner._t = setTimeout(() => { b.style.display = 'none'; }, ms);
+  }
+
+  $('kickoffBtn').onclick = () => {
+    unlockAudio();
+    const c = career();
+    c.kit = $('kitSelect').value;
+    c.formation = $('formationSelect').value;
+    c.timeSlot = $('timeSlotSelect').value;
+    saveStore();
+
+    const opp = c.table.find(t => t.id !== c.school.id) || c.table[0];
+    const w = canvas.clientWidth || 600;
+    const h = canvas.clientHeight || 360;
+    match = {
+      opp, home: 0, away: 0, minute: 0,
+      flicker: 0, hasBall: true, defending: false,
+      player: { x: w * 0.35, y: h * 0.5, vx: 0, vy: 0, stamina: c.condition },
+      ball: { x: w * 0.35 + 16, y: h * 0.5, vx: 0, vy: 0 },
+      defender: { x: w * 0.68, y: h * 0.5 },
+      dragStart: null, dragCurr: null, lastTap: 0
+    };
+    tone(580, 0.14, 'square');
+    showScreen('matchScreen');
+    showBanner('KICK OFF!', 1000);
+    if (!rafId) rafId = requestAnimationFrame(matchLoop);
+  };
+
+  canvas.addEventListener('pointerdown', (e) => {
+    unlockAudio();
+    if (!match) return;
+    const r = canvas.getBoundingClientRect();
+    match.dragStart = { x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() };
+    match.dragCurr = { ...match.dragStart };
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!match || !match.dragStart) return;
+    const r = canvas.getBoundingClientRect();
+    match.dragCurr = { x: e.clientX - r.left, y: e.clientY - r.top };
+  });
+  canvas.addEventListener('pointerup', (e) => {
+    if (!match || !match.dragStart) return;
+    const r = canvas.getBoundingClientRect();
+    const end = { x: e.clientX - r.left, y: e.clientY - r.top };
+    const dx = end.x - match.dragStart.x;
+    const dy = end.y - match.dragStart.y;
+    const dist = Math.hypot(dx, dy);
+    const now = performance.now();
+    const c = career();
+
+    if (dist < 14) {
+      // Tap: stop in attack, switch/contain in defense
+      match.player.vx = 0; match.player.vy = 0;
+      if (match.defending) { match.defending = false; toast('Switched to carrier'); }
+      tone(280, 0.05, 'sine');
+    } else if (match.hasBall && dx < -35 && Math.abs(dy) < 95) {
+      // Drag back: pass with dotted arc
+      match.hasBall = false;
+      match.ball.vx = dx * 0.15;
+      match.ball.vy = dy * 0.15;
+      tone(520, 0.08, 'square');
+    } else {
+      const isDouble = now - match.lastTap < 320;
+      const spdFactor = (c.stats.spd / 85);
+      if (match.defending) {
+        // Swipe on defense = slide tackle
+        const ang = Math.atan2(dy, dx);
+        match.player.vx = Math.cos(ang) * 6.2 * spdFactor;
+        match.player.vy = Math.sin(ang) * 6.2 * spdFactor;
+        match.player.stamina = Math.max(0, match.player.stamina - 14);
+        tone(210, 0.12, 'sawtooth');
+        if (Math.hypot(match.player.x - match.defender.x, match.player.y - match.defender.y) < 42) {
+          match.hasBall = true; match.defending = false;
+          showBanner('CLEAN TACKLE!', 900);
+        }
+      } else {
+        const mult = isDouble && match.player.stamina > 18 ? 5.6 : 3.2;
+        if (isDouble) {
+          match.player.stamina = Math.max(0, match.player.stamina - 20 * (100 / c.stats.drb));
+          showBanner('DRIBBLE BURST', 650);
+        }
+        const ang = Math.atan2(dy, dx);
+        match.player.vx = Math.cos(ang) * mult * spdFactor;
+        match.player.vy = Math.sin(ang) * mult * spdFactor;
+        tone(isDouble ? 680 : 400, 0.07, 'triangle');
+      }
+    }
+    match.lastTap = now;
+    match.dragStart = null; match.dragCurr = null;
+  });
+
+  $('shootActionBtn').onclick = () => {
+    unlockAudio();
+    if (!match) return;
+    match.hasBall = false;
+    match.ball.vx = 10.5;
+    match.ball.vy = (Math.random() - 0.5) * 3.8;
+    tone(820, 0.14, 'sawtooth');
+  };
+
+  $('setPieceBtn').onclick = () => {
+    if (!match) return;
+    const kinds = ['FREE KICK', 'CORNER', 'YELLOW CARD'];
+    const pick = kinds[Math.floor(Math.random() * kinds.length)];
+    showBanner(pick, 1100);
+    tone(740, 0.15, 'square');
+  };
+
+  function getLightingMode() {
+    const c = career();
+    if (!c) return 'day';
+    if (c.timeSlot === 'night') return 'night';
+    if (c.timeSlot === 'sunset') return match && match.minute > 45 ? 'night' : 'dusk';
+    return match && match.minute > 75 ? 'dusk' : 'day';
+  }
+
+  function matchLoop() {
+    if (match) {
+      const w = canvas.clientWidth || 600;
+      const h = canvas.clientHeight || 360;
+      const c = career();
+
+      if (match.minute < 90) {
+        match.minute += 0.055;
+      } else {
+        finishMatch();
+        return;
+      }
+
+      const p = match.player;
+      p.x = Math.max(30, Math.min(w - 30, p.x + p.vx));
+      p.y = Math.max(36, Math.min(h - 24, p.y + p.vy));
+      p.vx *= 0.93; p.vy *= 0.93;
+      p.stamina = Math.min(100, p.stamina + 0.12);
+
+      // Simple defender pressure
+      match.defender.x += (p.x - match.defender.x) * 0.006;
+      match.defender.y += (p.y - match.defender.y) * 0.006;
+      if (match.hasBall && Math.hypot(p.x - match.defender.x, p.y - match.defender.y) < 16 && match.minute > 12) {
+        match.defending = true; match.hasBall = false;
+        showBanner('TURNOVER — SWIPE TO TACKLE', 950);
+      }
+
+      if (match.hasBall) {
+        match.ball.x = p.x + 15; match.ball.y = p.y;
+      } else {
+        match.ball.x += match.ball.vx; match.ball.y += match.ball.vy;
+        match.ball.vx *= 0.97; match.ball.vy *= 0.97;
+        if (match.ball.x < 22 || match.ball.x > w - 22) match.ball.vx *= -0.7;
+        if (match.ball.y < 34 || match.ball.y > h - 22) match.ball.vy *= -0.7;
+        if (Math.hypot(match.ball.x - p.x, match.ball.y - p.y) < 20 && Math.hypot(match.ball.vx, match.ball.vy) < 4) {
+          match.hasBall = true; match.defending = false;
+        }
+      }
+
+      if (match.ball.x > w - 48 && Math.abs(match.ball.y - h / 2) < 54) {
+        match.home += 1;
+        match.flicker = 32;
+        match.hasBall = true;
+        p.x = w * 0.45; p.y = h / 2;
+        tone(900, 0.25, 'triangle');
+        showBanner(`GOAL! ${c.playerName} • ${c.celebration}`, 1600);
+      }
+
+      if (match.flicker > 0) match.flicker -= 1;
+
+      const mode = getLightingMode();
+      $('hudScore').textContent = `${c.school.abbr} ${match.home} - ${match.away} ${match.opp.abbr} | ${Math.floor(match.minute)}'`;
+      $('hudTime').textContent = mode === 'day' ? 'DAY (LIGHTS OFF)' : mode.toUpperCase();
+      $('staminaBar').style.width = `${p.stamina}%`;
+      $('staminaLabel').textContent = `STAMINA ${Math.round(p.stamina)}% • SPD ${c.stats.spd} DRB ${c.stats.drb} TCK ${c.stats.tck} TEC ${c.stats.tec}`;
+
+      // Draw continuous stadium + pitch
+      ctx.clearRect(0, 0, w, h);
+      const modeNow = getLightingMode();
+      ctx.fillStyle = modeNow === 'day' ? '#253242' : '#111622';
+      ctx.fillRect(0, 0, w, h);
+
+      const padX = 22, padY = 26;
+      ctx.fillStyle = modeNow === 'day' ? '#2f914b' : '#1e6435';
+      ctx.fillRect(padX, padY, w - padX * 2, h - padY * 2);
+
+      // Midfield crest branding
+      ctx.save();
+      ctx.globalAlpha = 0.22;
+      ctx.fillStyle = c.school.primary;
+      ctx.beginPath(); ctx.arc(w / 2, h / 2, 34, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 0.7; ctx.fillStyle = '#fff'; ctx.font = 'bold 14px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText(c.school.abbr, w / 2, h / 2 + 5);
+      ctx.restore();
+
+      // Pitch lines + goal
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 2;
+      ctx.strokeRect(padX, padY, w - padX * 2, h - padY * 2);
+      ctx.beginPath(); ctx.moveTo(w / 2, padY); ctx.lineTo(w / 2, h - padY); ctx.stroke();
+      ctx.strokeRect(w - padX - 24, h / 2 - 54, 24, 108);
+
+      // Drag-back dotted arc preview
+      if (match.dragStart && match.dragCurr && match.hasBall) {
+        const dx = match.dragCurr.x - match.dragStart.x;
+        const dy = match.dragCurr.y - match.dragStart.y;
+        if (dx < -25) {
+          ctx.save(); ctx.setLineDash([5, 6]); ctx.strokeStyle = '#ffd43b';
+          ctx.beginPath(); ctx.moveTo(match.ball.x, match.ball.y);
+          ctx.lineTo(match.ball.x - dx * 0.9, match.ball.y - dy * 0.9);
+          ctx.stroke(); ctx.restore();
+        }
+      }
+
+      // Defender
+      ctx.fillStyle = match.opp.primary;
+      ctx.beginPath(); ctx.arc(match.defender.x, match.defender.y, 10, 0, Math.PI * 2); ctx.fill();
+
+      // Controlled player + star ring
+      const kitColor = c.kit === 'alt' ? '#111827' : (c.kit === 'away' ? c.school.secondary : c.school.primary);
+      ctx.strokeStyle = '#ffd43b'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 17, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = kitColor;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 11, 0, Math.PI * 2); ctx.fill();
+
+      // Ball
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(match.ball.x, match.ball.y, 5.5, 0, Math.PI * 2); ctx.fill();
+
+      // Time-of-day overlay (Day keeps floodlights off)
+      if (modeNow === 'dusk') {
+        ctx.fillStyle = 'rgba(235, 118, 66, 0.22)'; ctx.fillRect(0, 0, w, h);
+      } else if (modeNow === 'night') {
+        ctx.fillStyle = 'rgba(8, 16, 40, 0.44)'; ctx.fillRect(0, 0, w, h);
+      }
+      if (match.flicker > 0 && match.flicker % 4 < 2) {
+        ctx.fillStyle = 'rgba(255, 250, 210, 0.30)'; ctx.fillRect(0, 0, w, h);
+      }
+    }
+    rafId = requestAnimationFrame(matchLoop);
+  }
+
+  function finishMatch() {
+    if (!match) return;
+    const c = career();
+    const rowHome = c.table.find(t => t.id === c.school.id);
+    const rowAway = c.table.find(t => t.id === match.opp.id);
+    if (match.home > match.away) {
+      rowHome.w += 1; rowHome.pts += 3; rowAway.l += 1;
+      c.fans = Math.min(100, c.fans + 6); c.morale = Math.min(100, c.morale + 8); c.rp += 75;
+      c.school.rating = Math.min(99, c.school.rating + 1);
+      c.recruiting.forEach(r => { r.interest = Math.min(100, r.interest + 10); if (r.interest >= 85) r.offered = true; });
+    } else if (match.home < match.away) {
+      rowHome.l += 1; rowAway.w += 1; rowAway.pts += 3;
+      c.fans = Math.max(0, c.fans - 3); c.morale = Math.max(0, c.morale - 4); c.rp += 25;
+    } else {
+      rowHome.d += 1; rowHome.pts += 1; rowAway.d += 1; rowAway.pts += 1; c.rp += 40;
+    }
+    c.condition = Math.max(35, Math.round(match.player.stamina));
+    c.lastMatch = `${c.school.abbr} ${match.home} - ${match.away} ${match.opp.abbr}`;
+    c.week += 1;
+    if (c.week > 8 && !c.trophies.includes('District Run')) c.trophies.push('District Run');
+    saveStore();
+
+    $('postSummaryText').textContent = `Final: ${c.lastMatch} • RP +earned • Week ${c.week} unlocked & saved offline.`;
+    match = null;
+    showScreen('postMatchScreen');
+  }
+  $('fullTimeBtn').onclick = finishMatch;
+  $('postReturnHubBtn').onclick = () => { renderHub(); showScreen('hubScreen'); };
+
+  // FC-style penalty shootout modal
+  $('shootoutBtn').onclick = () => {
+    penHome = 0; penAway = 0; penRound = 1;
+    $('penScoreText').textContent = `Score: ${penHome} - ${penAway} • Round ${penRound}/5`;
+    $('penResultText').textContent = 'Pick a corner while the timing bar is near center.';
+    $('penModal').classList.add('open');
+    clearInterval(penTimer);
+    penTimer = setInterval(() => {
+      penPhase = (penPhase + 0.08) % (Math.PI * 2);
+      const pct = 50 + Math.sin(penPhase) * 46;
+      $('penTimingBar').style.width = `${pct}%`;
+    }, 30);
+  };
+  $('closePenBtn').onclick = () => { clearInterval(penTimer); $('penModal').classList.remove('open'); };
+  document.querySelectorAll('[data-spot]').forEach(btn => {
+    btn.onclick = () => {
+      unlockAudio();
+      const centerDist = Math.abs(Math.sin(penPhase));
+      const scored = centerDist < 0.72;
+      const aiScored = Math.random() < 0.62;
+      if (scored) { penHome += 1; tone(860, 0.16, 'triangle'); } else { tone(190, 0.18, 'sawtooth'); }
+      if (aiScored) penAway += 1;
+      $('penResultText').textContent = `${scored ? 'GOAL!' : 'SAVED/WIDE!'} (${btn.dataset.spot}) • Keeper ${aiScored ? 'scored' : 'missed'}.`;
+      $('penScoreText').textContent = `Score: ${penHome} - ${penAway} • Round ${penRound}/5`;
+      if (penRound >= 5 && penHome !== penAway) {
+        $('penResultText').textContent += penHome > penAway ? ' — YOU WIN SHOOTOUT!' : ' — SHOOTOUT LOSS';
+        clearInterval(penTimer);
+      } else {
+        penRound += 1;
+      }
+    };
+  });
+
+  // Top bar & JSON backup
+  $('toggleSoundBtn').onclick = () => {
+    soundOn = !soundOn;
+    $('toggleSoundBtn').textContent = soundOn ? 'Sound: ON' : 'Sound: OFF';
+    if (soundOn) unlockAudio();
+  };
+  $('homeBtn').onclick = () => { match = null; renderSlots(); showScreen('slotsScreen'); };
+  $('exportSaveBtn').onclick = () => {
+    $('jsonBox').style.display = 'block';
+    $('jsonBox').value = JSON.stringify(career() || {});
+    toast('Copied save JSON to box');
+  };
+  $('importToggleBtn').onclick = () => {
+    $('jsonBox').style.display = 'block';
+    $('importApplyBtn').style.display = 'inline-block';
+  };
+  $('importApplyBtn').onclick = () => {
+    try {
+      const data = JSON.parse($('jsonBox').value);
+      if (!data || !data.school || !Array.isArray(data.table)) throw new Error('Invalid');
+      store.slots[activeSlotIdx] = data;
+      saveStore(); renderHub(); showScreen('hubScreen'); toast('Save imported');
+    } catch { toast('Invalid JSON save'); }
+  };
+
+  renderSlots();
+})();
+</script>
+</body>
+</html>
