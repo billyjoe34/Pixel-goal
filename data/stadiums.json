@@ -1,0 +1,233 @@
+{
+ "about": "Reference records for the featured grounds in Pixel Goal. The game draws original pixel art from these notes. It does not reproduce photographs, and it does not claim to be exact. A pitch size of null means none was published by the source, so the game uses a standard size of its own.",
+ "statuses": [
+  "Verified reference-based",
+  "Partially verified",
+  "Original modular"
+ ],
+ "everythingElse": "Original modular: every other high school, college, professional and national ground is put together by the game from parts. It is not a picture of the real ground.",
+ "featured": [
+  {
+   "teamId": "col-akron",
+   "team": "Akron",
+   "stadium": "Cub Cadet Field",
+   "characteristics": "FirstEnergy Stadium, 5,800, artificial turf.",
+   "pitch": "110 x 70 m",
+   "tradition": "Supporters' group AK-Rowdies stands behind the goal (documented).",
+   "source": "https://en.wikipedia.org/wiki/FirstEnergy_Stadium%E2%80%93Cub_Cadet_Field",
+   "sourceChecked": "2026-12-28",
+   "status": "Verified reference-based"
+  },
+  {
+   "teamId": "col-cal",
+   "team": "Cal",
+   "stadium": "Edwards Stadium",
+   "characteristics": "Goldman Field at Edwards Stadium. 1932 Art Deco concrete stands, running track, hills behind.",
+   "pitch": null,
+   "tradition": null,
+   "source": "https://calbears.com/sports/2020/6/19/edwards-stadium.aspx",
+   "sourceChecked": "2026-12-28",
+   "status": "Verified reference-based"
+  },
+  {
+   "teamId": "col-clemson",
+   "team": "Clemson",
+   "stadium": "Historic Riggs Field",
+   "characteristics": "Field in use since 1915, soccer stadium since 1987. Large press box on top of the stand, rebuilt stand opposite, tennis center on one side, natural grass.",
+   "pitch": null,
+   "tradition": null,
+   "source": "https://clemsontigers.com/historic-riggs-field/",
+   "sourceChecked": "2026-12-28",
+   "status": "Verified reference-based"
+  },
+  {
+   "teamId": "col-duke",
+   "team": "Duke",
+   "stadium": "Koskinen Stadium",
+   "characteristics": "4,500 seats, 7,000 in all. Natural grass, brick around the bleachers, small stand opposite, covered patio at one end, four-story tower.",
+   "pitch": "110 x 68 m",
+   "tradition": null,
+   "source": "https://goduke.com/sports/2022/8/19/koskinen-stadium",
+   "sourceChecked": "2026-12-28",
+   "status": "Verified reference-based"
+  },
+  {
+   "teamId": "col-georgetown",
+   "team": "Georgetown",
+   "stadium": "Shaw Field",
+   "characteristics": "Compact natural grass ground above Yates Field House, 1,625 seats. Stone building in the background is a general campus style.",
+   "pitch": null,
+   "tradition": null,
+   "source": "https://guhoyas.com/",
+   "sourceChecked": "2026-12-28",
+   "status": "Partially verified"
+  },
+  {
+   "teamId": "col-indiana",
+   "team": "Indiana",
+   "stadium": "Armstrong Stadium",
+   "characteristics": "Jerry Yeagley Field at Bill Armstrong Stadium, 1981. Natural grass inside a cycling track, grandstand with press box, two-story team building on the opposite side.",
+   "pitch": null,
+   "tradition": null,
+   "source": "https://iuhoosiers.com/facilities/?id=9",
+   "sourceChecked": "2026-12-28",
+   "status": "Verified reference-based"
+  },
+  {
+   "teamId": "col-louisville",
+   "team": "Louisville",
+   "stadium": "Lynn Stadium",
+   "characteristics": "Dr. Mark and Cindy Lynn Stadium, 2014. Main grandstand under a tensile canopy with press box, bleachers behind one goal, two grass banks.",
+   "pitch": "120 x 75 yd",
+   "tradition": null,
+   "source": "https://gocards.com/facilities/dr-mark-cindy-lynn-stadium/10",
+   "sourceChecked": "2026-12-28",
+   "status": "Verified reference-based"
+  },
+  {
+   "teamId": "col-maryland",
+   "team": "Maryland",
+   "stadium": "Ludwig Field",
+   "characteristics": "Ludwig Field at Kehoe Track, 1995. Natural grass inside a running track.",
+   "pitch": null,
+   "tradition": "Student section \"The Crew\" stands behind the opponents' goal (documented).",
+   "source": "https://umterps.com/",
+   "sourceChecked": "2026-12-28",
+   "status": "Verified reference-based"
+  },
+  {
+   "teamId": "col-north-carolina",
+   "team": "North Carolina",
+   "stadium": "Dorrance Field",
+   "characteristics": "Opened 2019, natural grass, 4,200 seats around the field.",
+   "pitch": null,
+   "tradition": null,
+   "source": "https://goheels.com/facilities/dorrance-field/61",
+   "sourceChecked": "2026-12-28",
+   "status": "Verified reference-based"
+  },
+  {
+   "teamId": "col-notre-dame",
+   "team": "Notre Dame",
+   "stadium": "Alumni Stadium",
+   "characteristics": "Opened 2009. Main grandstand with boxes, two-tier press box, grass bank behind one goal, LED scoreboard, natural grass.",
+   "pitch": null,
+   "tradition": null,
+   "source": "https://fightingirish.com/facilities-alumni-stadium-html",
+   "sourceChecked": "2026-12-28",
+   "status": "Verified reference-based"
+  },
+  {
+   "teamId": "col-santa-clara",
+   "team": "Santa Clara",
+   "stadium": "Stevens Stadium",
+   "characteristics": "Buck Shaw Field at Stevens Stadium, 1962, renovated 2015. Main grandstand with press box and entry plaza, natural grass.",
+   "pitch": "115 x 74 yd",
+   "tradition": null,
+   "source": "https://en.wikipedia.org/wiki/Stevens_Stadium",
+   "sourceChecked": "2026-12-28",
+   "status": "Verified reference-based"
+  },
+  {
+   "teamId": "col-stanford",
+   "team": "Stanford",
+   "stadium": "Cagan Stadium",
+   "characteristics": "Maloney Field at Laird Q. Cagan Stadium. Soccer-specific, natural grass, aluminum bleachers on one side and chairback seats on the other. Sandstone and red-tile building in the background is a general campus style, not a building seen from the field.",
+   "pitch": "115 x 75 yd",
+   "tradition": null,
+   "source": "https://gostanford.com/facilities/maloney-field-at-laird-q-cagan-stadium",
+   "sourceChecked": "2026-12-28",
+   "status": "Verified reference-based"
+  },
+  {
+   "teamId": "col-uc-davis",
+   "team": "UC Davis",
+   "stadium": "Aggie Soccer Field",
+   "characteristics": "Small ground with bleachers on natural grass, lights added in 2025, baseball field next door. Background trees are generic.",
+   "pitch": null,
+   "tradition": null,
+   "source": "https://ucdavisaggies.com/facilities/?id=10",
+   "sourceChecked": "2026-12-28",
+   "status": "Verified reference-based"
+  },
+  {
+   "teamId": "col-uc-santa-barbara",
+   "team": "UC Santa Barbara",
+   "stadium": "Harder Stadium",
+   "characteristics": "Meredith Field at Harder Stadium, 1966, 17,000, natural grass, view to the Santa Ynez Mountains.",
+   "pitch": null,
+   "tradition": "Supporters throw tortillas (documented by the Daily Bruin, 2016).",
+   "source": "https://ucsbgauchos.com/",
+   "sourceChecked": "2026-12-28",
+   "status": "Verified reference-based"
+  },
+  {
+   "teamId": "col-ucla",
+   "team": "UCLA",
+   "stadium": "Wallis Annenberg Stadium",
+   "characteristics": "Opened 2018. One main grandstand with press box, LED video board, natural grass.",
+   "pitch": "120 x 75 yd",
+   "tradition": null,
+   "source": "https://uclabruins.com/facilities/?id=24",
+   "sourceChecked": "2026-12-28",
+   "status": "Verified reference-based"
+  },
+  {
+   "teamId": "col-virginia",
+   "team": "Virginia",
+   "stadium": "Klockner Stadium",
+   "characteristics": "Opened 1992. Grandstand for 3,600 and grass hillside for about 3,500. An ellipse of white columns stands around the ground.",
+   "pitch": null,
+   "tradition": "Spectators sit on the grass hillside (documented).",
+   "source": "https://virginiasports.com/klockner-stadium/",
+   "sourceChecked": "2026-12-28",
+   "status": "Verified reference-based"
+  },
+  {
+   "teamId": "col-wake-forest",
+   "team": "Wake Forest",
+   "stadium": "Spry Stadium",
+   "characteristics": "1996. Natural grass, video board, a hill overlooking one side.",
+   "pitch": null,
+   "tradition": "Students watch from the hill beside the field (documented).",
+   "source": "https://godeacs.com/facilities/spry-stadium/7",
+   "sourceChecked": "2026-12-28",
+   "status": "Verified reference-based"
+  },
+  {
+   "teamId": "col-washington",
+   "team": "Washington",
+   "stadium": "Husky Soccer Stadium",
+   "characteristics": "1997. Large grandstands on both sides, natural grass, next to Lake Washington.",
+   "pitch": "120 x 72 yd",
+   "tradition": null,
+   "source": "https://gohuskies.com/facilities/husky-soccer-stadium/35",
+   "sourceChecked": "2026-12-28",
+   "status": "Verified reference-based"
+  }
+ ],
+ "modularFamilies": {
+  "highSchool": [
+   "small",
+   "track",
+   "rural",
+   "town",
+   "city",
+   "worn",
+   "big",
+   "final"
+  ],
+  "professionalRegions": [
+   "ENG",
+   "GER",
+   "NED",
+   "FRA",
+   "ESP",
+   "ITA",
+   "POR",
+   "USA",
+   "MEX",
+   "BRA"
+  ]
+ }
+}
