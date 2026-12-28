@@ -32,3 +32,5 @@ Before sharing the site widely, check that each source below really allows its s
 Made in code, not recorded: goal net, header and glove thump, wet-grass steps, JV clapping.
 
 To swap a sound, replace the MP3 of the same name in `sounds/`. `hits.mp3` is one strip; its cut points are in `pack.json`.
+
+Since 8.1 the game measures each recording when it loads: quiet openings are skipped and every clip is brought to the same loudness before the mix. The files themselves are unchanged. `rain-light` is now used for all rain, softened, with a little of `rain-heavy` under it in storms.

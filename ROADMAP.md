@@ -16,6 +16,7 @@
 - Stage 7C: ten countries with two divisions each, promotion, relegation, playoffs, domestic cups, continental cups, super cups, contracts, agent, transfers, loans, free agents, retirement.
 - Stage 7D: 69 national teams chosen by nationality, qualifiers, continental tournaments and a World Cup every four years. The club season is put away whole and comes back unchanged. Stand-alone tournaments. Extra time and playable shootouts for every tied knockout match.
 - Restarts always face the goal the team with the ball is attacking.
+- 8.1: sound mixed again from measured levels, silent arrival and pause, goals heard at once, five kinds of save. Passes find a team-mate and lead him, shots have a goal square again, double tap near goal shoots at once. Slides aim at the ball and only start when it can be reached. The referee lets a clear chance finish, and every waiting card is shown.
 - 8A: goals mean different things (equalizer, late winner, hat trick, final), eight celebrations, reactions to misses and saves, referee signals and protests, video review for professional and national matches only, change boards, added time, rivalry banners, ten trophies with a presentation, and a Match moments setting (Full, Standard, Quick). Opponents attack more.
 - 8B: Extra modes: penalty shootout, training ground, nine scenarios with a daily one, street football, road to glory. Custom tournaments take any teams, 4 to 32.
 - 8C: newspapers written from real results, a scrapbook, interviews and match previews.
