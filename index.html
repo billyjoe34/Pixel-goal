@@ -490,7 +490,7 @@ th{background:#1b2560}table{color:#ffd978}tr:nth-child(n+4){color:#aebcf5}
 #canvasWrap[data-stage=replay]:before,#canvasWrap[data-stage=replay]:after{content:'';position:absolute;left:0;right:0;height:11%;background:#050818;z-index:4;pointer-events:none}
 #canvasWrap[data-stage=replay]:before{top:0}#canvasWrap[data-stage=replay]:after{bottom:0}
 #canvasWrap[data-stage=replay] #tag{display:flex}
-#canvasWrap[data-stage=replay] :is(#nameplate,#radar,#pause){display:none}
+#canvasWrap[data-stage=replay] :is(#nameplate,#radar){display:none}
 @media(prefers-reduced-motion:reduce){#hudScore.hit .led{animation:none}}
 
 /* Flat 8-bit pass: solid colours, thick pixel edges, no glows or gradients */
@@ -704,14 +704,14 @@ footer{bottom:4%}
 #setupScreen .fields{gap:.55em 1em}#setupScreen .fields input,#setupScreen .step{min-height:2.1em}
 #postCrowd{color:#aebfff;font-size:.8em}#postSummaryText{line-height:1.4;padding:0 1em}
 
-.intro #hudScore,.intro #pause,.intro #nameplate,.intro #radar,.intro #coach{display:none!important}.intro #matchBanner{top:82%;font-size:1.4em}
+.intro #hudScore,.intro #nameplate,.intro #radar,.intro #coach{display:none!important}.intro #matchBanner{top:82%;font-size:1.4em}
 #offerText{top:17%}#offerList{height:57%;margin-top:3.5%;margin-bottom:0}.offer{font-size:.72em;padding:.4em}.offer>svg{height:19%}.offer button{min-height:2.3em}
 #setupScreen .fields{gap:.4em 1em;font-size:.92em;margin-top:.5em}
 .trainRow label{white-space:nowrap}.trainRow .step{flex:0 0 17em;width:17em}#storeTab button{min-height:3.2em}
 .result #finalScore{margin:.1em auto}.result #matchStats{margin:.1em auto;gap:.15em 1.6em;font-size:.9em}.result #postSummaryText{margin:.2em auto;color:#ffd23d}
 .glory .window{box-shadow:0 0 0 .25em #ffd23d}.glory #postTitle{background:#ffd23d;color:#141a2e}
 .bit{position:absolute;top:-4%;width:.45em;height:.45em;z-index:3;pointer-events:none;animation:bit 3s linear infinite}@keyframes bit{to{transform:translate(2em,110vh)}}@media(prefers-reduced-motion:reduce){.bit{animation:none;top:8%}}
-#canvasWrap[data-stage=var] :is(#clock,#hudScore,#nameplate,#radar,#pause,#coach){display:none!important}
+#canvasWrap[data-stage=var] :is(#clock,#hudScore,#nameplate,#radar,#coach){display:none!important}
 
 .versus .choices{display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;grid-template-rows:none!important;grid-auto-flow:row!important;grid-auto-columns:auto!important;align-items:center;align-content:center;column-gap:.6em}.versus .choices>*{grid-row:auto!important;grid-column:auto!important}.versus .choices>strong{grid-column:1/-1!important}.versus .choices label{white-space:nowrap;font-size:.92em}.versus .choices output{font-size:.9em;letter-spacing:0;white-space:nowrap}.versus .choices label{text-align:right;margin:0!important}
 #infoBody h3{font-weight:normal;font-size:1em;color:#aebfff;margin:.5em 0 .3em}.pick{display:flex;flex-wrap:wrap;gap:.4em;justify-content:center}.pick button{font-size:.95em;padding:.45em .7em;min-height:2.5em}.pick .on{background:#ff7a3d!important}
@@ -745,6 +745,8 @@ footer{bottom:4%}
 #hudScore .wipe{display:none}#hudScore.hit{animation:scored .5s steps(2) 5}@keyframes scored{50%{box-shadow:0 0 0 3px #ffe23d}}
 .crest svg image,#portrait image{image-rendering:pixelated}
 #focusNote{display:grid;grid-template-columns:repeat(4,1fr);gap:.35em .8em;width:94%;align-self:center;box-sizing:border-box;margin:0 auto;font-size:.8em}#focusNote p{grid-column:1/-1;margin:0;color:#ffd23d;text-align:center}#focusNote span{display:block;background:#0a0f28;padding:.35em .6em;box-shadow:inset 0 0 0 .1em #33459c}#focusNote span.on{box-shadow:inset 0 0 0 .14em #ffd23d}#focusNote b{font-weight:normal;color:#fff;font-size:.86em}#focusNote em{float:right;font-style:normal;color:#aebfff;font-size:.86em}#focusNote .on em{color:#7dff9a}#focusNote i{display:block;height:.45em;margin-top:.3em;background:linear-gradient(#ffb52e,#ffb52e) 0/var(--v) 100% no-repeat,#1c2656}
+
+#breakMenu .actions[hidden]{display:none}#matchOpts{align-content:center;min-height:9em}#pause{z-index:6}
 </style>
 </head>
 <body>
@@ -892,10 +894,11 @@ footer{bottom:4%}
 <div id="breakMenu" hidden><div class="window">
  <h2>Match paused</h2>
  <div class="actions">
- <button class="go" id="resume">Resume</button><button id="pauseDefence"></button><button id="pauseOffside"></button><button id="teamTalk">Team talk</button><button id="free" hidden></button><button id="corner" hidden></button>
+ <button class="go" id="resume">Resume match</button><button id="restartBtn">Restart match</button><button id="optsBtn">Match settings</button><button id="teamTalk">Team talk</button><button id="free" hidden></button><button id="corner" hidden></button>
  <button id="shootoutBtn">Shootout</button><button id="liveBackup">Backup</button><button id="audio">Sound: ON</button>
  <button id="quit">Exit to hub</button><button id="toSlots">Slots</button><button id="fullTimeBtn">Full time</button>
  </div>
+ <div class="actions" id="matchOpts" hidden><button id="pauseDefence"></button><button id="pauseOffside"></button><button id="optsBack" class="go">Back</button><button id="volCrowd"></button><button id="volFx"></button></div>
  <div class="instructions">Swipe to run · Swipe twice to knock it ahead · Tap to stop<br>Pull back to pass or shoot · Tap other thumb for low, high or chip<br>Defending: stay close to win it · Long fast swipe to slide</div>
  <small>iOS Silent Mode may mute audio</small>
 </div></div>
@@ -1018,8 +1021,9 @@ footer{bottom:4%}
       const d=noise.getChannelData(0);let soft=0;
       for(let i=0;i<d.length;i++){soft=soft*.86+(Math.random()*2-1)*.14;d[i]=soft*2.4}
       // Crowd bed: low rumble plus a brighter band of voices.
-      crowdGain=audioCtx.createGain();crowdGain.gain.value=0;crowdGain.connect(master);
-      buildCrowd();loadClips();
+      crowdGain=audioCtx.createGain();crowdGain.gain.value=0;
+      fxBus=audioCtx.createGain();ambBus=audioCtx.createGain();fxBus.gain.value=mix.fx;ambBus.gain.value=mix.crowd;fxBus.connect(master);ambBus.connect(master);crowdGain.connect(ambBus);
+      buildCrowd();
     }
     if (audioCtx.state !== 'running') {
       const p=audioCtx.resume();if(p&&p.catch)p.catch(()=>{});
@@ -1040,26 +1044,25 @@ footer{bottom:4%}
     osc.frequency.value = freq;
     g.gain.setValueAtTime(0.07, audioCtx.currentTime);
     g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-    osc.connect(g); g.connect(master);
+    osc.connect(g); g.connect(fxBus);
     osc.start(); osc.stop(audioCtx.currentTime + dur);
   }
 
   const audible=()=>soundOn&&audioCtx&&audioCtx.state==='running';
-  function ambience(level){if(crowdGain)crowdGain.gain.setTargetAtTime(level,audioCtx.currentTime,.22)}
   function hiss(from,to,dur,vol,q=.8,rise=.02,wait=0){
     if(!audible())return;
     const t=audioCtx.currentTime+wait,src=audioCtx.createBufferSource(),f=audioCtx.createBiquadFilter(),g=audioCtx.createGain();
     src.buffer=noise;src.loop=true;f.type='bandpass';f.Q.value=q;
     f.frequency.setValueAtTime(from,t);f.frequency.exponentialRampToValueAtTime(to,t+dur);
     g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+rise);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-    src.connect(f);f.connect(g);g.connect(master);src.start(t,Math.random()*2);src.stop(t+dur+.02);
+    src.connect(f);f.connect(g);g.connect(fxBus);src.start(t,Math.random()*2);src.stop(t+dur+.02);
   }
   function thump(from,to,dur,vol,wait=0){
     if(!audible())return;
     const t=audioCtx.currentTime+wait,o=audioCtx.createOscillator(),g=audioCtx.createGain();
     o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(to,t+dur);
     g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-    o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.02);
+    o.connect(g);g.connect(fxBus);o.start(t);o.stop(t+dur+.02);
   }
   function blow(times){
     if(!audible())return;
@@ -1068,7 +1071,7 @@ footer{bottom:4%}
       const o=audioCtx.createOscillator(),pea=audioCtx.createOscillator(),k=audioCtx.createGain(),g=audioCtx.createGain();
       o.type='triangle';o.frequency.value=2480;pea.frequency.value=41;k.gain.value=170;pea.connect(k);k.connect(o.frequency);
       g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.11,t+.015);g.gain.setValueAtTime(.11,t+d-.04);g.gain.linearRampToValueAtTime(.0001,t+d);
-      o.connect(g);g.connect(master);o.start(t);pea.start(t);o.stop(t+d);pea.stop(t+d);t+=d+.09;
+      o.connect(g);g.connect(fxBus);o.start(t);pea.start(t);o.stop(t+d);pea.stop(t+d);t+=d+.09;
     }
   }
   // Many voices sliding together: up for a cheer, down for a groan.
@@ -1077,7 +1080,7 @@ footer{bottom:4%}
     const t=audioCtx.currentTime,f=audioCtx.createBiquadFilter(),g=audioCtx.createGain();
     f.type='bandpass';f.Q.value=1.1;f.frequency.setValueAtTime(up?520:760,t);f.frequency.linearRampToValueAtTime(up?1000:380,t+dur);
     g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.14);g.gain.linearRampToValueAtTime(.0001,t+dur);
-    f.connect(g);g.connect(master);
+    f.connect(g);g.connect(fxBus);
     for(let i=0;i<9;i++){
       const o=audioCtx.createOscillator(),n=150+i*23+Math.random()*16;o.type='sawtooth';
       o.frequency.setValueAtTime(n,t);o.frequency.linearRampToValueAtTime(n*(up?1.35:.72),t+dur);
@@ -1085,7 +1088,7 @@ footer{bottom:4%}
     }
   }
   // The crowd is rendered once from dozens of separate voices: each has its own pitch, vowels and rhythm.
-  const clips={},own2={};
+  const clips={};
   const VOWEL={a:[760,1180],o:[540,860],e:[520,1750],u:[380,900],i:[330,2100]};
   async function render(seconds,voices,score){
     const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,rate=22050,c=new OC(1,Math.ceil(seconds*rate),rate);
@@ -1142,26 +1145,76 @@ footer{bottom:4%}
   }
   let bed=null;
   function startBed(){
-    if(!audioCtx||!(own2.crowd||clips.crowd))return;if(bed)bed.forEach(n=>{try{n.stop()}catch{}});
-    bed=(own2.crowd?[1]:[.93,1.06]).map((rate,i)=>{const n=audioCtx.createBufferSource();n.buffer=own2.crowd||clips.crowd;n.loop=true;n.playbackRate.value=rate;n.connect(crowdGain);n.start(0,i*3.7%n.buffer.duration);return n});
+    if(!audioCtx||!clips.crowd)return;const g=audioCtx.createGain();g.gain.value=loops.crowd?0:1;g.connect(crowdGain);
+    bed={g,n:[.93,1.06].map((rate,i)=>{const n=audioCtx.createBufferSource();n.buffer=clips.crowd;n.loop=true;n.playbackRate.value=rate;n.connect(g);n.start(0,i*3.7%n.buffer.duration);return n})};
   }
-  // Optional: files placed in a "sounds" folder beside index.html replace the built-in ones.
-  function loadClips(){
-    if(!/^https?:$/.test(location.protocol))return;
-    for(const name of ['crowd','cheer','groan','whistle','kick','net','tackle'])fetch('sounds/'+name+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(d=>new Promise((ok,no)=>audioCtx.decodeAudioData(d,ok,no))).then(b=>{own2[name]=b;if(name==='crowd')startBed()}).catch(()=>{});
+  // ===== Sound files. sounds/pack.json lists what is there; names say what each file is for:
+  //   crowd-college.mp3, goal-1.mp3, goal-2.mp3, miss.mp3, rain.mp3 ... A level in the name beats a file without one.
+  // Nothing is fetched until a match needs it, and the built-in sounds stay in use for anything missing.
+  const ROLES=['crowd','tension','goal','concede','miss','groan','whistle','kick','net','post','tackle','rain','snow'],LEVELS=['school','college','pro','top'],MAX_CLIPS=22,MAX_VOICES=12;
+  const bank=new Map(),lastPick={},readyAt={},loops={};let packList=null,voicesOn=0,wanted=0,ambBus=null,fxBus=null,mix={crowd:.8,fx:1};
+  try{const q=JSON.parse(localStorage.getItem('pixel_goal_volume'));for(const k of ['crowd','fx'])if(Number.isFinite(q?.[k]))mix[k]=Math.min(1,Math.max(0,q[k]))}catch{}
+  function setMix(k,v){mix[k]=v;try{localStorage.setItem('pixel_goal_volume',JSON.stringify(mix))}catch{}const b=k==='crowd'?ambBus:fxBus;if(b)b.gain.setTargetAtTime(v,audioCtx.currentTime,.05)}
+  const levelOf=tier=>LEVELS[tier<3?0:tier<4?1:tier<6?2:3];
+  function soundPack(){
+    return packList??=(/^https?:$/.test(location.protocol)?fetch('sounds/pack.json').then(r=>r.ok?r.json():Promise.reject()).then(j=>Array.isArray(j.files)?j.files:[]).catch(()=>['crowd.mp3','cheer.mp3','groan.mp3','whistle.mp3','kick.mp3','net.mp3','tackle.mp3']):Promise.resolve([])).then(L=>{
+      const o={};for(const f of L){if(typeof f!=='string'||!/^[\w -]+\.(mp3|ogg|m4a|aac|wav)$/i.test(f))continue;const w=f.replace(/\.\w+$/,'').toLowerCase().split('-'),r=w[0]==='cheer'?'goal':w[0];if(ROLES.includes(r))(o[r]??=[]).push({f,at:LEVELS.find(l=>w.includes(l))||''})}return o});
   }
+  // Long beds are folded to one channel, trimmed to 40 seconds and cross-faded end to start so the join cannot be heard.
+  function bedOf(b){
+    const sr=b.sampleRate,over=Math.min(1.5,b.duration/4),n=Math.floor(Math.min(b.duration,40)*sr),one=audioCtx.createBuffer(1,n,sr),q=one.getChannelData(0);
+    for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)q[i]+=d[i]/b.numberOfChannels}return b.duration>2?seam(one,over):one;
+  }
+  function getClip(f,loop){
+    let e=bank.get(f);if(e){bank.delete(f);bank.set(f,e);return e.p}
+    e={b:null};e.p=fetch('sounds/'+encodeURIComponent(f)).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(d=>new Promise((ok,no)=>audioCtx.decodeAudioData(d,ok,no))).then(b=>e.b=loop?bedOf(b):b).catch(()=>null);bank.set(f,e);
+    for(const [k,v] of bank){if(bank.size<=MAX_CLIPS)break;if(!Object.values(loops).some(l=>l.f===k)&&v!==e)bank.delete(k)}return e.p;
+  }
+  // Only the files for this ground, this level and this weather.
+  async function matchAudio(){
+    if(!audioCtx||!match)return;const m=match,id=++wanted,P=await soundPack(),lv=levelOf(m.tier),fit=r=>{const L=P[r]||[],own=L.filter(q=>q.at===lv);return (own.length?own:L.filter(q=>!q.at)).slice(0,4)};if(id!==wanted||match!==m)return;
+    m.snd={};for(const r of ROLES)if(!['crowd','tension','rain','snow'].includes(r)){m.snd[r]=fit(r).map(q=>q.f);m.snd[r].forEach(f=>getClip(f))}
+    for(const r of ['crowd','tension',m.rain?'rain':m.snow?'snow':'']){const q=r&&fit(r)[0];if(!q)continue;const b=await getClip(q.f,true);if(id!==wanted||match!==m)return;if(b)startLoop(r,b,q.f)}
+    if(m.rain&&!loops.rain)startLoop('rain',noise,'');
+  }
+  function startLoop(r,b,f){
+    stopLoop(r);const n=audioCtx.createBufferSource(),g=audioCtx.createGain();n.buffer=b;n.loop=true;g.gain.value=0;
+    if(f)n.connect(g);else{const h=audioCtx.createBiquadFilter();h.type='highpass';h.frequency.value=1500;n.connect(h);h.connect(g)}
+    g.connect(ambBus);n.start(0,Math.random()*b.duration);loops[r]={n,g,f};if(r==='crowd'&&bed)bed.g.gain.setTargetAtTime(0,audioCtx.currentTime,.6);
+  }
+  function stopLoop(r){const l=loops[r];if(!l)return;delete loops[r];l.g.gain.setTargetAtTime(0,audioCtx.currentTime,.12);l.n.stop(audioCtx.currentTime+.7);if(r==='crowd'&&bed)bed.g.gain.setTargetAtTime(1,audioCtx.currentTime,.3)}
+  function hushMatch(){wanted++;for(const r in loops)stopLoop(r);ambience(0)}
+  // One place sets every bed. Levels glide, so nothing jumps.
+  function ambience(level,tense=0,glide=.5){
+    if(!audioCtx||!crowdGain)return;const t=audioCtx.currentTime;crowdGain.gain.setTargetAtTime(level,t,glide);
+    if(loops.crowd)loops.crowd.g.gain.setTargetAtTime(level*.8,t,glide);if(loops.tension)loops.tension.g.gain.setTargetAtTime(level*tense,t,glide*1.4);
+    for(const r of ['rain','snow'])if(loops[r])loops[r].g.gain.setTargetAtTime(level>.04?(loops[r].f?.45:.07):0,t,.8);
+  }
+  // Plays a supplied file if there is one. Never the same take twice running, never on top of itself.
+  const REST={goal:2.5,concede:2.5,miss:1.4,groan:1.4,whistle:.25,net:.5,post:.3,tackle:.2,kick:.05};
+  function cue(role,vol=1,rate=1){
+    if(!audible())return true;const t=audioCtx.currentTime;if(t<(readyAt[role]||0))return true;
+    const L=(match?.snd?.[role]||[]).filter(f=>bank.get(f)?.b);if(!L.length)return false;if(voicesOn>=MAX_VOICES&&role==='kick')return true;
+    const C=L.length>1?L.filter(f=>f!==lastPick[role]):L,f=lastPick[role]=C[Math.floor(Math.random()*C.length)];readyAt[role]=t+(REST[role]||.2);
+    voice(bank.get(f).b,vol*(.92+Math.random()*.16),rate*(.98+Math.random()*.04),['goal','concede','miss','groan'].includes(role)?ambBus:fxBus);return true;
+  }
+  function voice(b,vol,rate,bus){const n=audioCtx.createBufferSource(),g=audioCtx.createGain();n.buffer=b;n.playbackRate.value=rate;g.gain.value=vol;n.connect(g);g.connect(bus);voicesOn++;n.onended=()=>voicesOn--;n.start()}
   function play(name,vol=1,rate=1){
-    const b=own2[name]||clips[name];if(!audible()||!b)return false;
-    const n=audioCtx.createBufferSource(),g=audioCtx.createGain();n.buffer=b;n.playbackRate.value=rate;g.gain.value=vol;n.connect(g);g.connect(master);n.start();return true;
+    const b=clips[name];if(!audible()||!b||voicesOn>=MAX_VOICES)return false;voice(b,vol,rate,ambBus);return true;
   }
+  let builtAt=0;
+  const calmly=go=>{const t=audioCtx?.currentTime||0;if(t<builtAt)return;builtAt=t+1.2;go()};
+  // Bigger grounds, rivalries, cup ties and tight scores all make the crowd care more.
+  const care=m=>m.loud*(m.stake??=1+(/rival|derby/i.test(m.event)?.14:0)+(/final|championship|cup|decider/i.test(m.event)?.2:0));
   const sfx={
-    kick(p){if(own2.kick)return play('kick',Math.min(1,.4+p*.02));thump(150+p*3,44,.1,.36+p*.008);hiss(2400,900,.035,.34,.7,.003);thump(420,180,.03,.1)},
-    net(){if(own2.net)return play('net');for(let i=0;i<5;i++)hiss(4200-i*380,2000,.09,.3-i*.04,.7,.006,i*.055)},
-    roar(){play('cheer',1.15);play('cheer',.6,.88)},
-    groan(){play('groan',.75,.97+Math.random()*.06)},
-    away(){play('cheer',.32,.92);play('groan',.5,.9)},
+    kick(p){if(cue('kick',Math.min(1,.4+p*.02)))return;thump(150+p*3,44,.1,.36+p*.008);hiss(2400,900,.035,.34,.7,.003);thump(420,180,.03,.1)},
+    net(){if(cue('net'))return;for(let i=0;i<5;i++)hiss(4200-i*380,2000,.09,.3-i*.04,.7,.006,i*.055)},
+    post(){if(cue('post'))return;tone(998,.3,'triangle');tone(1730,.2,'sine')},
+    roar(){const v=match?Math.min(1.15,.6+care(match)*.55):1;if(cue('goal',v))return;play('cheer',v);play('cheer',v*.5,.88)},
+    groan(near){const v=match?.45+care(match)*.35:.7;if(near&&match?.snd?.miss?.length&&cue('miss',v)||cue('groan',v))return;calmly(()=>play('groan',v,.97+Math.random()*.06))},
+    away(){if(cue('concede',.8))return;play('cheer',.32,.92);play('groan',.5,.9)},
     clap(){play('cheer',.22,1.05)},
-    slide(){if(own2.tackle)return play('tackle');hiss(1400,420,.26,.34,.6)}
+    slide(){if(cue('tackle'))return;hiss(1400,420,.26,.34,.6)}
   };
   document.addEventListener('click',e=>{if(e.target.closest('button'))tone(520,.035,'square')});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)ambience(0)});
@@ -2359,7 +2412,7 @@ footer{bottom:4%}
   function stage(name){$('canvasWrap').dataset.stage=name}
   let known={};try{known=JSON.parse(localStorage.getItem('pixel_goal_lessons_2'))||{}}catch{}
   const lessons={
-    run:['Swipe to run','Your ball'],pass:['Pull back from your player, let go to pass','Pass'],
+    kick:['Pull back, then let go to pass','Kickoff'],run:['Swipe to run','Your ball'],pass:['Pull back from your player, let go to pass','Pass'],
     shoot:['Pull back from your player to shoot','Close to goal'],tackle:['Drag to stay close. Fill the bar to win it','Defend'],loft:['Tap with your other thumb: low or high','While aiming'],press:['Hold anywhere to press','Defend']
   };
   function learn(id){
@@ -2369,7 +2422,8 @@ footer{bottom:4%}
   }
   function coach(){
     const m=match,mine=m.owner&&!m.owner.side,box=$('coach');let id='';
-    if(m.phase==='play'){
+    if(m.phase==='kickoff'){if(!m.ko.side&&m.pull<.3)id='kick'}
+    else if(m.phase==='play'){
       if(performance.now()<(m.praise||0))id='nice';
       else if(defending(m))id=!known.tackle?'tackle':!known.press?'press':'';
       else if(mine&&m.pull>.3)id=known.pass&&!known.loft?'loft':'';
@@ -2431,7 +2485,7 @@ footer{bottom:4%}
     match.phase='intro';match.wait=3.6;match.cam={x:GEO.L*.6,y:GEO.T-1};match.zoom=1;document.body.classList.add('intro');
     $('toast').style.display='none';showBanner(occasion(c)+(match.neutral?'':' / '+hostOf(c).name)+' / '+match.att.toLocaleString('en-US')+' fans',2600);
     if(match.bench){match.minute=60;match.half=true;[match.home,match.away]=match.bench;$('matchBanner').textContent="60' You are coming on!"}
-    frameTime=null;rafId=requestAnimationFrame(matchLoop);
+    matchAudio();frameTime=null;rafId=requestAnimationFrame(matchLoop);
   };
   const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   const minimap=$('radar').getContext('2d'),lights=$('goalLights'),cut=$('cut');
@@ -2557,7 +2611,7 @@ footer{bottom:4%}
     ctx.textBaseline='middle';ctx.font='12px Goal,monospace';ctx.textAlign='left';const sx=Math.max(16,width*.05);
     ctx.fillStyle='#fff';ctx.fillRect(sx,5,30,14);ctx.fillStyle='#070b16';ctx.fillText('VAR',sx+3,13);
     ctx.fillStyle='#fff';ctx.font='9px Goal,monospace';ctx.fillText(c.bad?'Offside check':'Goal check',sx+38,13);
-    ctx.textAlign='right';ctx.fillStyle='#9fb4e8';ctx.fillText((top?'Overhead camera':'Main camera')+'  '+Math.floor(m.minute)+"'",width-sx,13);
+    ctx.textAlign='right';ctx.fillStyle='#9fb4e8';ctx.fillText((top?'Overhead':'Main')+'  '+Math.floor(m.minute)+"'",width-sx,13);
     ctx.textAlign='center';
     if(t<VAR_CALL){ctx.fillStyle='#9fb4e8';ctx.fillText('Checking'+'.'.repeat(1+Math.floor(t*3)%3),width/2,241)}
     else{
@@ -2566,7 +2620,7 @@ footer{bottom:4%}
     }
   }
   function own(p,reset=false){
-    const off=match.off;match.off=null;if(reset)match.dead=true;
+    const off=match.off;match.off=null;if(reset)match.dead=true;match.koTaker=null;
     if(!reset&&off&&off.side===p.side&&p.n&&p!==off.kicker&&off.over.has(p)){
       if(off.over.get(p)>.12){flagged(p,off);return}
       match.close=off.over.get(p)>-1.6?{...off,p,gap:off.over.get(p),bad:false}:null;
@@ -2604,7 +2658,20 @@ footer{bottom:4%}
     if(!side)for(const p of m.team)if(p.side&&p.n&&Math.hypot(p.x-GEO.L/2,p.y-34)<9.2)p.x=GEO.L/2-9.5;
     if(side)for(const p of m.team)if(!p.side&&p.n&&Math.hypot(p.x-GEO.L/2,p.y-34)<9.2)p.x=GEO.L/2+9.5;
     taker.x=GEO.L/2+(side?-.8:.8);taker.y=34;
-    own(taker,true);m.phase='play';m.set=null;m.dragStart=null;m.think=m.time+.7;m.cam={x:GEO.L/2-5.5,y:34};m.rec=[];
+    m.koTaker=m.koff=null;own(taker,true);m.phase=m.set='kickoff';m.ko={side,t:0};m.dragStart=null;m.think=m.time+.7;m.cam={x:GEO.L/2-5.5,y:34};m.rec=[];
+  }
+  // Kickoff is its own state: clock, tackles, runs and dribbling are off. The only way out is a pass.
+  function kickoffStep(dt){
+    const m=match,k=m.ko,o=m.owner;k.t+=dt;m.run=m.dash=m.queue=null;
+    for(const p of m.team)move(p,p.x,p.y,0,dt);
+    if(k.side){m.wind=k.t>.8?{p:o,at:m.time}:null;if(k.t>1)kickoffPass()}
+    else{const g=m.dragStart?.type==='pass'?plan():null;m.cue=g?{p:runner(g),tx:g.tx,ty:g.ty}:null}
+  }
+  function kickoffPass(){
+    const m=match,o=m.owner,b=m.ball;let best=null,top=-99;
+    for(const p of m.team)if(p.side===o.side&&p.n&&p!==o){const d=dist(p,o);if(d<5||d>30)continue;const r=Math.min(8,dist(nearest(1-o.side,p),p))-Math.abs(d-13)*.25+Math.random()*3;if(r>top){top=r;best=p}}
+    best??=nearest(o.side,o,o);const dx=best.x-b.x,dy=best.y-b.y,d=Math.hypot(dx,dy),t=.5+d*.036,g=ground().roll;
+    kick(dx,dy,g*d/(1-Math.exp(-g*t)),.25);m.delivery={target:best,tx:best.x,ty:best.y};if(!best.side)m.active=best;
   }
   const still=document.createElement('canvas');
   function dissolve(){
@@ -2627,7 +2694,7 @@ footer{bottom:4%}
     const t=career().timeSlot;
     return t==='morning'?'day':t==='night'||match.minute>=72?'night':'dusk';
   }
-  function whistle(){if(own2.whistle)play('whistle',.8);else blow([.3])}
+  function whistle(){if(!cue('whistle',.8))blow([.3])}
   let refShow=0;
   // He blows first, then makes the signal, so the arm visibly rises.
   function official(pose){
@@ -2736,12 +2803,14 @@ footer{bottom:4%}
   }
   function kick(dx,dy,power,lift,w=0){
     clearInput();
-    const m=match,b=m.ball,l=Math.hypot(dx,dy)||1;
+    const m=match,b=m.ball,l=Math.hypot(dx,dy)||1,opening=m.phase==='kickoff';if(opening&&m.owner!==m.active&&!m.ko.side)return;
     m.off=offsideOn&&!m.dead&&!m.lock&&m.owner&&m.set!=='corner'?snapPass(m.owner):null;m.dead=false;
     m.wind=null;m.power=power;if(m.owner?.n){m.owner.dir=Math.atan2(dy,dx);m.owner.lastKick=m.time}
     for(const p of m.team){p.leap=0;if(p.run2){p.duty={...p.run2,until:m.time+1.9};p.run2=null}}
     m.followRun=m.run;m.kicker=m.owner;m.owner=null;m.held=m.out=null;m.set=null;m.phase='play';m.release=m.time;m.run=null;m.lock=false;m.knock=null;m.loft=null;
     Object.assign(b,{vx:power*dx/l,vy:power*dy/l,vz:lift,w});
+    // Everyone holds until the ball has clearly gone, and the kicker may not play it twice.
+    if(opening){m.ko=null;m.lock=true;m.koff={x:b.x,y:b.y};m.koTaker=m.kicker}
     sfx.kick(power);
     for(let i=0;i<4;i++)spark(b.x,b.y,.1,'#7fbf5a',2.2);
   }
@@ -2762,7 +2831,7 @@ footer{bottom:4%}
     if(m?.dragStart?.type==='pass'&&e.pointerId!==m.dragStart.id&&!m.paused){
       e.preventDefault();const a=plan();if(a){m.loft=a.power==null?!a.loft:!a.chip;tone(m.loft?760:420,.06,'square');learn('loft')}return;
     }
-    if(!m||blocked||m.paused||m.dragStart||!e.isPrimary||!['play','set'].includes(m.phase))return;
+    if(!m||blocked||m.paused||m.dragStart||!e.isPrimary||!['play','set'].includes(m.phase)&&!(m.phase==='kickoff'&&!m.ko.side))return;
     e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);
     const box=canvas.getBoundingClientRect(),z=box.height/256,a=m.active;
     const near=(m.owner===a||!m.owner&&m.delivery?.target===a)&&Math.hypot(X(a.x,a.y)*z+box.left-e.clientX,(Y(a.y)-11)*z+box.top-e.clientY)<54;
@@ -2957,7 +3026,7 @@ footer{bottom:4%}
   }
   const calm=matchMedia('(prefers-reduced-motion: reduce)');
   function gasp(text){
-    const m=match;m.hype=Math.min(1,m.hype+.5);m.shot=false;sfx.groan();if(text)showBanner(text,850);
+    const m=match;m.hype=Math.min(1,m.hype+.5);m.shot=false;sfx.groan(/wide|over|woodwork|save|tipped|pushed/i.test(text||''));if(text)showBanner(text,850);
   }
   function goal(side){
     clearInput();stage('goal');const m=match;m[side?'away':'home']++;m.phase='goal';m.wait=4.6;m.mood=['yell','rage','despair'][Math.floor(Math.random()*3)];m.dragStart=null;m.bulge=null;
@@ -3159,7 +3228,7 @@ footer{bottom:4%}
     m.clock+=dt;
     if(m.phase==='intro'){
       m.wait-=dt;const t=clamp(1-(m.wait-.1)/1.9,0,1),k=t*t*(3-2*t);m.cam={x:GEO.L/2-5.5+(1-k)*GEO.L*.16,y:GEO.T-1+(35-GEO.T)*k};m.zoom=1;m.hype=.75;document.body.classList.toggle('intro',k<.82);
-      if(m.wait<=0||m.skip){m.skip=false;m.phase='play';document.body.classList.remove('intro');m.cam={x:GEO.L/2-5.5,y:34};m.shield=m.time+1;whistle();showBanner('Kick off',800)}
+      if(m.wait<=0||m.skip){m.skip=false;m.phase='kickoff';document.body.classList.remove('intro');m.cam={x:GEO.L/2-5.5,y:34};m.shield=m.time+1;whistle();showBanner('Kickoff',800)}
       return;
     }
     if(m.phase==='replay'){
@@ -3216,7 +3285,9 @@ footer{bottom:4%}
     if(m.phase==='cut'){
       m.wait-=dt;if(m.wait<=0)placeKick();return;
     }
+    if(m.phase==='kickoff'){kickoffStep(dt);return}
     if(m.phase==='set')return;
+    if(m.koff&&(m.owner||dist(b,m.koff)>.8)){m.koff=null;m.lock=false}
     m.time+=dt;m.minute=Math.min(90,m.minute+dt*(m.rate||.6));
     if(m.run?.sprint&&(m.time>m.run.until||a.stamina<3))m.run.sprint=false;
     const s=m.dragStart,press=attack0()&&s?.type==='pending'&&performance.now()-s.t>200&&a.stamina>4;
@@ -3393,7 +3464,7 @@ footer{bottom:4%}
         const post=Math.abs(gap-GAP)<.2&&z<BAR+.1,bar=gap<GAP&&Math.abs(z-BAR)<.17;
         if(post||bar){
           b.x=2*line-b.x;b.vx*=-.69;b.vy+=post?Math.sign(y-34)*4:0;b.vz=bar?-Math.abs(b.vz)-2:2;
-          m.delivery=null;b.w=0;tone(998,.3,'triangle');tone(1730,.2,'sine');m.shake=calm.matches?0:.4;gasp('Off the woodwork!');return;
+          m.delivery=null;b.w=0;sfx.post();m.shake=calm.matches?0:.4;gasp('Off the woodwork!');return;
         }
         if(gap<GAP&&z<BAR){goal(line>0);return}
         // Out of play: let it fly past before the restart, so nothing stops dead at the line.
@@ -3407,7 +3478,7 @@ footer{bottom:4%}
         }};return;
       }
       for(const p of m.team){
-        if(m.out||p===m.kicker&&m.time-m.release<.34)continue;
+        if(m.out||p===m.kicker&&m.time-m.release<.34||p===m.koTaker&&m.time-m.release<3)continue;
         if(!p.n){
           if(m.time-m.release>.05&&p!==m.kicker&&keeperHit(p,b)){
             const pace=Math.hypot(b.vx,b.vy);
@@ -4022,7 +4093,7 @@ footer{bottom:4%}
   function drawMatch(dt){
     const m=match,b=m.ball,k=mode(),cam=m.cam,zz=['goal','replay','intro','var'].includes(m.phase)?m.zoom||1:1;
     ctx.setTransform(Q*zz,0,0,Q*zz,-(zz-1)*width*Q/2,-(zz-1)*128*Q);
-    if(['play','goal','replay'].includes(m.phase)){
+    if(['play','kickoff','goal','replay'].includes(m.phase)){
       const pad=Math.max(4,width/21.4-17.5);
       // Critically damped spring with a little look-ahead: no lurching on kicks or turns.
       const o=m.owner,look=o?clamp((o.vx||0)*.55,-4,4):clamp((b.vx||0)*.12,-4,4),w=5.2,t=Math.min(dt,.05);
@@ -4093,7 +4164,7 @@ footer{bottom:4%}
     }
     drawBits(dt);atmosphere(lamp);
     ctx.globalCompositeOperation='multiply';ctx.fillStyle=lamp>.6?'#eef0fc':k==='day'?'#fffdf6':'#fff7ec';ctx.fillRect(0,0,width,256);ctx.globalCompositeOperation='source-over';cam.x-=jx;cam.y-=jy;
-    if((m.hum=(m.hum||0)+1)%8===1)ambience(m.loud*(m.phase==='goal'?.9:.2+Math.max(m.hype,m.away2*.7)*.62)*(1-.6*(m.pull||0)));
+    if((m.hum=(m.hum||0)+1)%8===1){const near=1-clamp(Math.min(b.x,GEO.L-b.x)/30,0,1),tight=Math.abs(m.home-m.away)<2?1:.86;ambience(Math.min(1.15,care(m)*tight*(m.phase==='goal'?.9:.2+Math.max(m.hype,m.away2*.7)*.62))*(1-.6*(m.pull||0)),clamp(near*.9+(m.minute>75&&tight===1?.25:0),0,1),m.phase==='goal'?.18:.5)}
     if(m.fade>0){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=m.fade*m.fade*(3-2*m.fade);ctx.drawImage(still,0,0,canvas.width,canvas.height);ctx.restore();m.fade-=dt*2.8}
     if(m.phase==='var'){varFrame();return}
     if(m.hum%3)return;
@@ -4113,7 +4184,7 @@ footer{bottom:4%}
     // Fixed 1/60 s ticks: the live ball and the aiming dots share the same physics.
     {
       const m=match,s=m.dragStart,moved=s&&Math.hypot(m.dragCurr.x-s.x,m.dragCurr.y-s.y)>8;
-      const on=s&&m.owner===m.active&&m.phase==='play'&&s.type==='pass'&&moved,duel=performance.now()<(m.moment||0)&&attack0();
+      const on=s&&m.owner===m.active&&(m.phase==='play'||m.phase==='kickoff')&&s.type==='pass'&&moved,duel=performance.now()<(m.moment||0)&&attack0();
       m.duel=clamp((m.duel||0)+(duel?dt/.09:-dt/.14),0,1);
       if(on&&!m.slowed)hiss(700,190,.4,.22);m.slowed=on;
       m.pull=clamp((m.pull||0)+(on?dt/.11:-dt/.16),0,1);
@@ -4133,16 +4204,24 @@ footer{bottom:4%}
   }
   function pause(on){
     if(!match)return;
-    match.paused=on;if(on)ambience(.03);clearInput();frameTime=null;
+    if(match.paused!==on){const t=performance.now();if(on)match.pausedAt=t;else{const gone=t-(match.pausedAt||t);for(const k of ['moment','praise'])if(match[k])match[k]+=gone}}
+    match.paused=on;if(on){ambience(.03);pauseMenu(false)}clearInput();frameTime=null;
     $('breakMenu').hidden=!on;$('canvasWrap').inert=on;
     if(on)$('resume').focus();
   }
+  function pauseMenu(opts){
+    $('matchOpts').hidden=!opts;$('resume').parentNode.hidden=opts;$('restartBtn').hidden=!guest;$('liveBackup').hidden=!!guest;
+    $('quit').textContent=guest?'Exhibition setup':'Exit to hub';$('toSlots').textContent=guest?'Main menu':'Slots';
+    for(const [id,k,n] of [['volCrowd','crowd','Crowd'],['volFx','fx','Effects']])$(id).textContent=n+': '+Math.round(mix[k]*100)+'%';
+  }
+  // Leaving a live match always asks first; cancelling keeps it paused exactly where it was.
+  const abandon=(text,go)=>()=>ask(text,()=>{if(match)go()},'Leave');
   function stopMatch(){document.body.classList.remove('intro');
     if(rafId!=null)cancelAnimationFrame(rafId);
     clearInterval(penTimer);clearTimeout(showBanner._t);
     $('breakMenu').hidden=true;$('canvasWrap').inert=false;
     $('penModal').classList.remove('open');cut.className='';lights.classList.remove('pulse');
-    $('coach').hidden=true;plates.clear();atlases.clear();sprites.clear();stamps.clear();ambience(0);stage('');match=null;rafId=null;frameTime=null;
+    $('coach').hidden=true;plates.clear();atlases.clear();sprites.clear();stamps.clear();hushMatch();stage('');match=null;rafId=null;frameTime=null;
   }
   $('pause').onclick=()=>pause(true);
   $('resume').onclick=()=>pause(false);
@@ -4150,10 +4229,13 @@ footer{bottom:4%}
   $('corner').onclick=()=>setPiece('corner');
   $('audio').onclick=()=>$('toggleSoundBtn').click();
   $('liveBackup').onclick=()=>$('openBackup').click();
-  $('quit').onclick=()=>{stopMatch();leave()};
-  $('toSlots').onclick=()=>$('homeBtn').click();
+  $('quit').onclick=()=>abandon(guest?'Leave this match? The score will not be kept.':'Leave this match? You can play it again from the hub.',()=>{stopMatch();leave()})();
+  $('toSlots').onclick=()=>abandon(guest?'Leave this match for the main menu? The score will not be kept.':'Leave this match? You can play it again later.',()=>$('homeBtn').click())();
+  $('restartBtn').onclick=()=>guest&&ask('Start this match again from 0 - 0?',()=>{if(match&&guest){stopMatch();$('kickoffBtn').onclick()}},'Restart');
+  $('optsBtn').onclick=()=>pauseMenu(true);$('optsBack').onclick=()=>pauseMenu(false);
+  for(const [id,k] of [['volCrowd','crowd'],['volFx','fx']])$(id).onclick=()=>{setMix(k,mix[k]>.99?0:Math.round(mix[k]*5+1)/5);pauseMenu(true)};
   document.addEventListener('keydown',e=>{
-    if(e.key!=='Escape'||blocked||$('backup').open)return;
+    if(e.key!=='Escape'||blocked||$('backup').open||$('askBox').open)return;
     if($('penModal').classList.contains('open'))$('closePenBtn').click();
     else if(match)pause(!match.paused);
     else if($('setupScreen').classList.contains('active'))$('cancelSetupBtn').click();
@@ -4193,7 +4275,7 @@ footer{bottom:4%}
     glory(news);stopMatch();
     showScreen('postMatchScreen');
   }
-  $('fullTimeBtn').onclick = finishMatch;
+  $('fullTimeBtn').onclick=()=>ask(guest?'End the match with this score?':'End now? The time left is played out for you.',()=>{if(match)finishMatch()},'End match');
   $('postReturnHubBtn').onclick = leave;
 
   // FC-style penalty shootout modal
@@ -4242,7 +4324,7 @@ footer{bottom:4%}
     $('toggleSoundBtn').textContent = soundOn ? 'Sound: ON' : 'Sound: OFF';
     $('audio').textContent=$('toggleSoundBtn').textContent;
     document.querySelector('.sound').textContent=$('menuSound').textContent=$('toggleSoundBtn').textContent;
-    if (soundOn) unlockAudio();
+    if (soundOn) {unlockAudio();matchAudio();}
   };
   $('homeBtn').onclick = () => { const ex=guest;stopMatch();guest=null;if(ex)return showScreen('menuScreen');renderSlots(); showScreen('slotsScreen'); };
   const box=$('jsonBox'),file=$('jsonFile');
