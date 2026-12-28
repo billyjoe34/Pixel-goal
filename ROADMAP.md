@@ -16,6 +16,10 @@
 - Stage 7C: ten countries with two divisions each, promotion, relegation, playoffs, domestic cups, continental cups, super cups, contracts, agent, transfers, loans, free agents, retirement.
 - Stage 7D: 69 national teams chosen by nationality, qualifiers, continental tournaments and a World Cup every four years. The club season is put away whole and comes back unchanged. Stand-alone tournaments. Extra time and playable shootouts for every tied knockout match.
 - Restarts always face the goal the team with the ball is attacking.
+- 8A: goals mean different things (equalizer, late winner, hat trick, final), eight celebrations, reactions to misses and saves, referee signals and protests, video review for professional and national matches only, change boards, added time, rivalry banners, ten trophies with a presentation, and a Match moments setting (Full, Standard, Quick). Opponents attack more.
+- 8B: Extra modes: penalty shootout, training ground, nine scenarios with a daily one, street football, road to glory. Custom tournaments take any teams, 4 to 32.
+- 8C: newspapers written from real results, a scrapbook, interviews and match previews.
+- Test bench with ?dev=1. It runs on copies and saves nothing.
 - 7.1: aiming shows one line of dots only, straight on the grass and curved in the air, with no labels or markers. A held finger in a match can no longer start a text selection. Lost and cancelled touches reset.
 - 7.1: World Cup has its own button on the main menu, with all 69 nations, its own save, a stats page and Save and exit. The other cups stay under Tournaments.
 - 7.1: Exhibition can use every school, college, club and national team, plus the original six and your own teams. Teams keep their real career strength. Main options, more options, search, regions and recent teams.
