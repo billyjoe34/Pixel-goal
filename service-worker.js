@@ -1,6 +1,6 @@
 // Pixel Goal offline helper. Belongs to one build of index.html: change BUILD here and the "build" line at the top of index.html together.
 // It only ever touches its own file caches. Careers, settings and custom teams are kept somewhere else and are never read or removed here.
-const BUILD='14.0',V='pixel-goal-'+BUILD.replace(/\./g,'-'),SOUNDS='pixel-goal-sounds-2',LOGOS='pixel-goal-logos',SMALL=['data/manifest.json','data/school-index.json','sounds/pack.json'];
+const BUILD='14.3',V='pixel-goal-'+BUILD.replace(/\./g,'-'),SOUNDS='pixel-goal-sounds-2',LOGOS='pixel-goal-logos',SMALL=['data/manifest.json','data/school-index.json','sounds/pack.json'];
 const buildOf=t=>t.slice(0,6000).match(/name="build" content="([\d.]+)"/)?.[1]||'0';
 const older=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++)if((x[i]||0)!==(y[i]||0))return (x[i]||0)<(y[i]||0);return false};
 // Fresh from the website, not from the phone's own page cache. If index.html there is still an older build, wait: the old helper stays until both files are up.
@@ -19,7 +19,7 @@ self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.al
 // Always asks the website whether the file has changed. The saved copy is for when there is no connection, or a very slow one.
 const newest=(e,key)=>{
   const net=(async()=>{const c=await caches.open(V);const r=await fetch(new Request(e.request.url,{cache:'no-cache',credentials:'same-origin'}));if(r.ok&&!r.redirected)await c.put(key,r.clone());return r.redirected?fetch(e.request):r})();
-  const saved=()=>caches.open(V).then(c=>c.match(key)),slow=new Promise(q=>setTimeout(q,6000)).then(saved).then(r=>r||net);
+  const saved=()=>caches.open(V).then(c=>c.match(key)),slow=new Promise(q=>setTimeout(q,3000)).then(saved).then(r=>r||net);
   e.waitUntil(net.catch(()=>0));return Promise.race([net,slow]).catch(()=>saved().then(r=>r||Response.error()));
 };
 self.addEventListener('fetch',e=>{
