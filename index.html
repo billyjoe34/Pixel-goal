@@ -1,8 +1,9 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>try{if(navigator.audioSession&&!(localStorage.getItem('pixel_goal_music')==='solo'&&localStorage.getItem('pixel_goal_sound')!=='off'))navigator.audioSession.type='ambient'}catch(e){try{navigator.audioSession.type='ambient'}catch(e){}}</script>
   <meta charset="UTF-8" />
-  <meta name="build" content="14.3" data-day="Dec 30, 2026">
+  <meta name="build" content="14.4" data-day="Dec 30, 2026">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#0a1030" />
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1020,7 +1021,7 @@ html{background:#0a1030}#boot{position:fixed;inset:0;z-index:200;background:#0a1
 </script>
 </head>
 <body>
-<div id="boot"><h1><span>Pixel</span><span>Goal</span></h1><div id="bootMan" aria-hidden="true"><i></i></div><div class="bar19" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><div id="bootBar"></div></div><p id="bootSay" hidden>The game did not start. Your saves are safe.<button id="bootAgain">Try again</button></p><span id="bootTurn"><i></i>Turn your phone</span><small>Build 14.3</small></div>
+<div id="boot"><h1><span>Pixel</span><span>Goal</span></h1><div id="bootMan" aria-hidden="true"><i></i></div><div class="bar19" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><div id="bootBar"></div></div><p id="bootSay" hidden>The game did not start. Your saves are safe.<button id="bootAgain">Try again</button></p><span id="bootTurn"><i></i>Turn your phone</span><small>Build 14.4</small></div>
 <div id="deviceGate" hidden role="dialog" aria-modal="true" aria-labelledby="gateTitle">
   <div class="modal-card"><strong id="gateTitle"></strong><p id="gateCopy"></p></div>
 </div>
@@ -1297,8 +1298,8 @@ html{background:#0a1030}#boot{position:fixed;inset:0;z-index:200;background:#0a1
   let outGain=null,gateN=null,audioCtx = null, soundOn = true, master=null, noise=null, crowdGain=null;
   // 'mix' plays under your music. 'solo' takes the speaker for the game alone, which also gets past the silent switch.
   let along20='mix';try{if(localStorage.getItem('pixel_goal_sound')==='off')soundOn=false;if(localStorage.getItem('pixel_goal_music')==='solo')along20='solo'}catch{}
-  const session20=()=>{try{if(navigator.audioSession)navigator.audioSession.type=along20==='solo'&&soundOn?'playback':'ambient'}catch{}};
-  let woke20=0;const wake20=()=>{if(!soundOn||!audioCtx||document.hidden||audioCtx.state==='running'||audioCtx.state==='closed')return;const p=audioCtx.resume();if(p&&p.catch)p.catch(()=>{})};
+  const session20=()=>{try{const s=navigator.audioSession,w=along20==='solo'&&soundOn?'playback':'ambient';if(s&&s.type!==w)s.type=w}catch{}};
+  let woke20=0;const wake20=()=>{if(!soundOn||!audioCtx||document.hidden||audioCtx.state==='running'||audioCtx.state==='closed')return;session20();const p=audioCtx.resume();if(p&&p.catch)p.catch(()=>{})};
   // Off means off: no sound engine is made at all, and one that is there is put to sleep.
   function quiet20(){if(audioCtx&&audioCtx.state!=='closed')audioCtx.suspend?.().catch(()=>{})}
   function unlockAudio() {
@@ -4992,7 +4993,7 @@ html{background:#0a1030}#boot{position:fixed;inset:0;z-index:200;background:#0a1
     p.want=Math.min(speed,d*12);const v=Math.hypot(p.vx,p.vy);if(v0-v>dt*7&&v0>2.2&&v0<6)p.brk=.12;
     // Body direction follows the run. Defenders close to the ball keep their chest to it, and so does anyone standing still.
     if(!(mine&&m.pull>.05)){
-      const ball=Math.atan2(b.y-p.y,b.x-p.x),watch=!p.n||!mine&&(v<.9||v<4.4&&m.owner&&m.owner.side!==p.side&&!p.ref&&Math.hypot(b.x-p.x,b.y-p.y)<8),to=watch?ball:v>.6?Math.atan2(p.vy,p.vx):p.dir??(p.face<0?Math.PI:0);
+      const ball=Math.atan2(b.y-p.y,b.x-p.x),watch=!p.n||!mine&&(v<.9||v<4.4&&m.owner&&m.owner.side!==p.side&&!p.ref&&Math.hypot(b.x-p.x,b.y-p.y)<(p.role==='back'||p.role==='wing'?34:8)),to=watch?ball:v>.6?Math.atan2(p.vy,p.vx):p.dir??(p.face<0?Math.PI:0);
       const q=turnTo(p.dir??=p.face<0?Math.PI:0,to),w=(v>.9?15:7)*dt;p.dir+=clamp(q,-w,w);
     }
     else if(m.dragStart&&m.aim){const q=turnTo(p.dir??0,Math.atan2((m.dragStart.y-m.aim.y)/4.7,(m.dragStart.x-m.aim.x)/PX));p.dir+=clamp(q,-4*dt,4*dt)}
@@ -5702,7 +5703,7 @@ html{background:#0a1030}#boot{position:fixed;inset:0;z-index:200;background:#0a1
     const near13=wc13(m)&&o&&(m.heat13||0)>.2;if(clear&&n>.25||near13)sfx.build(true);else if(m.build&&(!o||!clear&&!near13)&&m.time-m.release>1.4)sfx.build(false);
   }
   const hostMood=m=>hostless(m)?Math.max(m.hype,m.away2):m.hostSide?Math.max(m.away2,m.hype*.55):Math.max(m.hype,m.away2*.55);
-  // ===== Defending as a unit, build 14.3. The shape is where a man starts from, not where he has to stay.
+  // ===== Defending as a unit, build 14.4. The shape is where a man starts from, not where he has to stay.
   // s is the way back to their own goal, "deep" is measured that way. u is how urgent it is: 0 in midfield, 1 around the penalty area.
   // How well is somebody really dealing with the man on the ball? 0 not at all, 1 completely. Being near is not enough: he has to be in the way.
   function hold20(a,o,b,G,u,solo){
@@ -5713,7 +5714,7 @@ html{background:#0a1030}#boot{position:fixed;inset:0;z-index:200;background:#0a1
     const part=(((a.vx||0)-(o.vx||0))*dx+((a.vy||0)-(o.vy||0))*dy)/d,on=((o.vx||0)*gx+(o.vy||0)*gy)/gl;if(d>2.2&&part>1.5&&front<.6)e*=.6;if(u>.4&&on>3.5&&d>2)e*=.75;return e;
   }
   // How sharply rivals react near their own goal, by difficulty. They always see an obvious threat, they are just not always there in time.
-  const EDGE20={easy:.38,normal:.45,hard:.68,expert:.85};
+  const EDGE20={easy:.55,normal:.7,hard:.85,expert:.95};
   function shape19(S,fly){
     const m=match,own=m.owner,s=S?-1:1,G=S?0:GEO.L,K=m.sh19??={},none=()=>{K[S]=null;return null};if(m.held||m.lock||m.street||m.train||m.out||m.phase!=='play')return none();
     let o=own,b=m.ball;const was=K[S];
@@ -5726,27 +5727,29 @@ html{background:#0a1030}#boot{position:fixed;inset:0;z-index:200;background:#0a1
     const T=m.tac?.[S]||{},org=S?m.org:clamp(.35+m.mates*.6,0,1),toGoal=Math.abs(G-b.x),lead=(S?m.away-m.home:m.home-m.away),late=m.minute>72,deep=p=>(p.x-b.x)*s;
     P={at:m.time,o,s,G,b,fly:!!fly,org,T,toGoal,high:T.press>0||late&&lead<0&&!(T.press<0),low:T.press<0,shut:late&&lead>0&&!(T.press>0)};
     // The nearer to goal, the sooner somebody has to go. Organized sides feel it a moment earlier.
-    const near=Math.hypot(toGoal,Math.max(0,Math.abs(b.y-34)-7)*.75),U=clamp(((P.high?45:40)-near)/20,0,1)*(S?EDGE20[career()?.level]??.6:1);P.u=was&&m.time-was.at<.6?was.u+(U-was.u)*(.3+.45*org):U*(.7+.3*org);const u=P.u;
+    const near=Math.hypot(toGoal,Math.max(0,Math.abs(b.y-34)-7)*.75),on=((o.vx||0)*s),open=!m.team.some(p=>p.side===S&&p.n&&!(p.stun>.3)&&dist(p,b)<4.5&&(p.x-b.x)*s>-.3),U=clamp(((P.high?45:P.low?38:40)-near+(fly?0:clamp(on,-2,7)*.8)+(open&&on>2?4:0))/20,0,1)*(S?EDGE20[career()?.level]??.6:1);P.u=was&&m.time-was.at<.6?was.u+(U-was.u)*(.3+.45*org):U*(.7+.3*org);const u=P.u;
     const men=m.team.filter(p=>p.side===S&&p.n&&!(p.stun>.3)&&!(p.fall>0)&&!(p.slide>0)&&p!==m.solo),a=!S?m.active:null;
     P.e=a?hold20(a,o,b,G,u,!!m.solo):0;P.held=P.e>.3+.25*u-(was?.held?.08:0);
     // What it costs a side when this man leaves his place. In midfield a center back is the last to go. In front of goal it hardly matters who it is.
     const mids=men.filter(p=>p!==a&&(p.role==='mid'||p.role==='front')&&deep(p)>.5&&dist(p,b)<14).length,alone=!P.held&&!mids,wideBall=Math.abs(b.y-34)>12,line=was?.line;
-    const leave=p=>p.role==='mid'?0:p.role==='front'?(deep(p)<-4?5:1.5):p.role==='wing'?(wideBall&&(p.baseY-34)*(b.y-34)>0?1:8*(1-u*.85)):((alone?toGoal<50?1.5:5:11)+(line!=null&&(line-b.x)*s>9?5:0))*(1-u*.92)+(p.mark&&(p.mark.vx||0)*s>3&&deep(p.mark)>1?4:0);
+    const leave=p=>p.role==='mid'?0:p.role==='front'?(deep(p)<-4?5:1.5):p.role==='wing'?(wideBall&&(p.baseY-34)*(b.y-34)>0?1:8*(1-u*.85)):((alone?toGoal<56?1:5:11)+(line!=null&&(line-b.x)*s>9?5:0))*(1-u*.92)+(p.mark&&(p.mark.vx||0)*s>3&&deep(p.mark)>1?4:0);
     // A man running after him from behind stops nothing. The faster it goes at goal, the less he counts.
-    const chase=clamp(((o.vx||0)*s-2)/2.5,0,1)*(4+17*u);
+    const chase=clamp(((o.vx||0)*s-2)/2.5,0,1)*(10+11*u);
     const cost=p=>Math.hypot(p.x-b.x-s*1.5,p.y-b.y)+(deep(p)<-.5?Math.min(7,-deep(p)*.9)+chase:0)+leave(p)-(was&&was.press===p?1.8:0),best=(not,max)=>{let r=null,c=max;for(const p of men)if(p!==a&&!not.includes(p)){const q=cost(p);if(q<c){c=q;r=p}}return r};
     P.press=P.held?null:best([],P.low&&u<.05?9:P.low&&u<.3?14:99);
     P.second=P.high&&toGoal>16?best([P.press],15):null;if(P.second?.role==='back'&&u<.6)P.second=null;
     // The one behind him stands on the way to goal, close enough to get a foot or a body in the way of a shot.
-    const gl=Math.hypot(G-b.x,34-b.y)||1,ux=(G-b.x)/gl,uy=(34-b.y)/gl,pd=P.press?dist(P.press,b):P.held?dist(a,b):99;P.gap=Math.min(gl*.5,5.4-2.6*u-(pd>3&&u>.5?.8:0));P.cx=b.x+ux*P.gap;P.cy=b.y+uy*P.gap;
+    const gl=Math.hypot(G-b.x,34-b.y)||1,ux=(G-b.x)/gl,uy=(34-b.y)/gl,pd=P.press?dist(P.press,b):P.held?dist(a,b):99;P.gap=Math.min(gl*.5,(5.4-2.6*u-(pd>3&&u>.5?.8:0))*(S?1+(1-(EDGE20[career()?.level]??.6))*1.5:1));P.cx=b.x+ux*P.gap;P.cy=b.y+uy*P.gap;
     let c=1e9;P.cover=null;for(const p of men)if(p!==a&&p!==P.press&&p!==P.second&&p.role!=='front'){const q=Math.hypot(p.x-P.cx,p.y-P.cy)+(p.role==='back'?20*(1-u)*(1-u)+.5:p.role==='wing'?5*(1-u*.7):0)-(was?.cover===p?1.2:0);if(q<c&&q<15+6*u){c=q;P.cover=p}}
-    // The line. One height for everybody. It drops with somebody running in behind and when nobody is on the ball, but it does not sink away from it.
+    // The line. Its height comes from the ball, not from the formation: so far behind it, closer the nearer it gets, so that it gives ground slowly and stops.
+    // More room behind when nobody is on the ball or they are outnumbered. Less when he is held up, turns back or they have men to spare.
     const unit=m.team.filter(p=>p.side===S&&p.n&&(p.role==='back'||p.role==='wing')),off=clamp((b.x-31)*.69,-12,42),backs=unit.filter(p=>p.role==='back'),base=(backs.length?backs:unit).reduce((n,p)=>n+p.baseX,0)/((backs.length||unit.length)||1);
-    let x=base+off+s*((T.line||0)+drop9(S)+(P.shut?2:0));const free=!P.held&&(!P.press||dist(P.press,o)>4.5);if(free&&toGoal<72&&u<.5)x+=s*(2+org*1.5)*(1-u);
-    const cap=(P.low?21:19)-(P.low?10.5:10)*u;if(toGoal<62&&(x-b.x)*s>cap)x+=(b.x+s*cap-x)*(.35+.6*u);
+    const on9=a?P.e:P.press?hold20(P.press,o,b,G,.4,0):0,them=m.team.filter(t=>t.side!==S&&t.n&&deep(t)>-4).length,us=men.filter(p=>deep(p)>-1).length,few=clamp(them-us+1,0,3);
+    let gap=(4.6+Math.max(0,toGoal-20)*.37)*(P.low?1.22:P.high?.8:1)*(1.16-.32*on9)-(T.line||0)*-.3+few*1.1-(us-them>2?.8:0)+clamp(on,-3,6)*.2+(P.shut?1.5:0)+(.45-high9(S))*4;
+    const own9=base+off+s*((T.line||0)+drop9(S)),far9=clamp((toGoal-46)/24,0,1);let Lg=toGoal>20?toGoal-gap:toGoal*.8-Math.max(0,gap-4)*.5;Lg=Math.max(Lg,Math.min(P.low?9:10.5,toGoal*.8));let x=G-s*Lg;x+=(own9-x)*far9;const free=!P.held&&(!P.press||dist(P.press,o)>4.5);
     P.run=null;let w=0;for(const t of m.team)if(t.side!==S&&t.n&&t!==o){const go=(t.vx||0)*s,d=(t.x-x)*s;if(go>2.6&&d>-9&&d<9&&go+d*.3>w&&Math.abs(G-t.x)>7){w=go+d*.3;P.run=t}}
-    if(P.run){const t=P.run,want=t.x+s*(1.2+(t.vx||0)*s*.35);if((want-x)*s>0)x+=clamp((want-x)*s,0,9)*s*(.45+org*.5)}
-    const min=b.x+s*Math.min(9,toGoal*.27);if((x-min)*s<0)x=min;x=S?clamp(x,6.5,GEO.L-20):clamp(x,20,GEO.L-6.5);P.line=was&&was.line!=null&&m.time-was.at<.6?was.line+(x-was.line)*.45:x;
+    if(P.run){const t=P.run,want=t.x+s*(1.2+(t.vx||0)*s*.35);if((want-x)*s>0)x+=clamp((want-x)*s,0,9)*s*(m.team.some(p=>p.side===S&&p.mark===t&&dist(p,t)<9)?.3+.25*org:.45+org*.45)}
+    const min=b.x+s*Math.min(5,toGoal*.16);if((x-min)*s<0)x=min;x=S?clamp(x,6.5,GEO.L-20):clamp(x,20,GEO.L-6.5);P.line=was&&was.line!=null&&m.time-was.at<.6?was.line+(x-was.line)*.45:x;
     // Who has left the back line? The ones beside him close the hole.
     P.out=[P.press,P.cover,a&&P.held?a:null].filter(p=>p&&(p.role==='back'||p.role==='wing')&&Math.abs(p.y-b.y)<12);return K[S]=P;
   }
@@ -5755,10 +5758,10 @@ html{background:#0a1030}#boot{position:fixed;inset:0;z-index:200;background:#0a1
   // Where a man without a job stands. tx, ty is what the formation asks of him.
   function stand19(p,P,tx,ty){
     const m=match,b=P.b,s=P.s,org=P.org,u=P.u,t=p.mark;if(p.role==='back'||p.role==='wing'){
-      const wing=p.role==='wing',far=(p.baseY-34)*(b.y-34)<0,wide=clamp((Math.abs(b.y-34)-5)/14,0,1),slip=(1-org)*Math.max(0,Math.sin(m.time*.37+p.n*2.1)-.55)*6*(1-u*.6),up=(wing?3:1.4)+slip+u*7;
-      let x=P.line+s*(wing?-.6:0),y=p.baseY+(b.y-34)*(.24+org*.07)-(p.baseY-34)*(.1+(P.T.tight||0)*.3+u*(t&&dist(t,p)<12?.12:.3)+(far?wide*(wing?.24:.12):0)),hold=0;
-      if(t){const d=dist(t,p),ahead=(t.x-P.line)*s;if(d<12+u*2&&ahead>-6-u*9){const box=Math.abs(P.G-t.x)<19&&Math.abs(t.y-34)<19,k=clamp(.33+org*.38+u*.2+(box?.15:0),0,.95),z=side20(P,t,1.5-u*.4),L=(wing?7:5)+u*7;hold=k;x+=clamp((z[0]-x)*s*k,-up,(wing?9:8)+u*3)*s;y+=clamp((z[1]-y)*k,-L,L)}}
-      for(const q of P.out)if(q!==p){const n=clamp(1-Math.abs(q.baseY-p.baseY)/24,0,1);y+=clamp((q.baseY+(b.y-34)*.3-y)*.42*n*(1-hold*.75),-4.5,4.5)}
+      const wing=p.role==='wing',far=(p.baseY-34)*(b.y-34)<0,wide=clamp((Math.abs(b.y-34)-5)/14,0,1),slip=(1-org)*Math.max(0,Math.sin(m.time*.37+p.n*2.1)-.55)*6*(1-u*.6),up=(wing?3.5:2.6)+slip+u*7;
+      const c9=Math.abs(p.y-b.y),close=clamp((52-P.toGoal)/26,0,1);let x=P.line+s*(clamp((c9-5)/16,0,1)*3.4-1.3)*close,y=p.baseY+(b.y-34)*(.24+org*.07+close*.12)-(p.baseY-34)*(.1+close*.14+(P.T.tight||0)*.3+u*(t&&dist(t,p)<12?.12:.3)+(far?wide*(wing?.24:.12):0)),hold=0;
+      if(t){const d=dist(t,p),ahead=(t.x-P.line)*s;if(d<12+u*2&&ahead>-6-u*9){const box=Math.abs(P.G-t.x)<19&&Math.abs(t.y-34)<19,k=clamp(.33+org*.38+u*.2+(box?.15:0),0,.95),z=side20(P,t,1.5-u*.4),L=(wing?7:5)+u*7;hold=k;if(ahead>0&&(t.vx||0)*s>2.6)z[0]+=s*1.2;x+=clamp((z[0]-x)*s*k,-up,(wing?9:8)+u*3)*s;y+=clamp((z[1]-y)*k,-L,L)}}
+      for(const q of P.out)if(q!==p){const n=clamp(1-Math.abs(q.baseY-p.baseY)/24,0,1);y+=clamp((q.baseY+(b.y-34)*.3-y)*.42*n*(1-hold*.75),-4.5,4.5);x+=s*2.6*n*close*(1-hold*.7)}
       tx=x;ty=y;
     }else if(p.role==='mid'){
       const want=P.high?1:P.low||P.shut?5:4,x=b.x+s*(want+(p.n%2?1.5:0)),lim=P.line-s*(6.5-2*u);let k=clamp(.35+org*.6,0,1)*(P.high?clamp((74-P.toGoal)/20,.25,1):clamp((84-P.toGoal)/16,0,1));if((x-tx)*s>0)tx+=(x-tx)*k;if((tx-lim)*s>0&&P.toGoal>24)tx=lim;ty+=(34+(b.y-34)*.55-ty)*(.1+org*.12+u*.12);
@@ -5770,8 +5773,8 @@ html{background:#0a1030}#boot{position:fixed;inset:0;z-index:200;background:#0a1
   }
   // How hard he runs to get there: flat out with a runner going past him, when he is on the wrong side of the ball, or when it is getting dangerous.
   function hurry19(p,P,tx,ty){
-    const s=P.s,late=(tx-p.x)*s,t=P.run,k=.72+P.org*.25,d=Math.hypot(tx-p.x,(ty-p.y)*.9);if(p.role==='front')return 0;if((p.role==='back'||p.role==='wing')&&t&&Math.abs(t.y-p.y)<13&&late>.4)return k;
-    const hot=P.u*clamp((d-.6)/2.4,0,1)*(.7+P.org*.28);if((p.x-P.b.x)*s<1&&late>1)return Math.max(.8,k*.95);return Math.max(hot,clamp((Math.hypot(tx-p.x,(ty-p.y)*.8)-1.2)/5,0,1)*(late>0?k:.55));
+    const s=P.s,late=(tx-p.x)*s,t=P.run,k=.72+P.org*.25,d=Math.hypot(tx-p.x,(ty-p.y)*.9);if(p.role==='front')return 0;if((p.role==='back'||p.role==='wing')&&t&&Math.abs(t.y-p.y)<13&&late>.4)return p.mark===t?Math.max(k,.93+P.org*.07):k;
+    const hot=P.u*clamp((d-.6)/2.4,0,1)*(.7+P.org*.28);if((p.x-P.b.x)*s<1.5&&late>1)return p.role==='mid'?Math.max(.85,k):.94+P.org*.06;return Math.max(hot,clamp((Math.hypot(tx-p.x,(ty-p.y)*.8)-1.2)/5,0,1)*(late>0?k:.55));
   }
   // The first man. In midfield he stays in front and shows him the outside. The nearer to goal, the closer he gets, until he is in his face.
   function meet20(p,P,dt){
@@ -5876,7 +5879,7 @@ html{background:#0a1030}#boot{position:fixed;inset:0;z-index:200;background:#0a1
     let guard0=null;if(Q0){if(Q0.cover!==second)guard0=Q0.cover}else if(attack0()&&m.owner?.side&&!m.held&&b.x>GEO.L*.74){let d=14;for(const p of m.team)if(!p.side&&p.n&&p!==a&&p!==second&&p.role!=='front'&&!(p.stun>0)&&p.x>b.x-2){const q=Math.hypot(p.x-b.x-5,p.y-b.y-(34-b.y)*.25);if(q<d){d=q;guard0=p}}}
     // Rivals act on what they have noticed, not on the ball itself. Better sides notice sooner.
     const iq=m.ai,see=m.seen||(m.seen={x:b.x,y:b.y}),lag=1-Math.exp(-dt/(.3-.24*iq));see.x+=(b.x-see.x)*lag;see.y+=(b.y-see.y)*lag;
-    const ours=m.owner&&!m.owner.side&&!m.held,pal=ours&&iq+(m.tac?m.tac[1].press*.2:0)>.42?Q1?Q1.second||(Q1.u>.5?Q1.cover:null):nearest(1,b,nearest(1,b)):null;
+    const ours=m.owner&&!m.owner.side&&!m.held,pal=ours&&iq+(m.tac?m.tac[1].press*.2:0)>.42?Q1?Q1.second||(Q1.u>.5+(1-(EDGE20[career()?.level]??.6))*.9?Q1.cover:null):nearest(1,b,nearest(1,b)):null;
     const hunt=ours&&m.trig>m.time&&!(Q1&&(Q1.low||Q1.shut))?m.team.filter(p=>p.side&&p.n&&p!==pal&&p!==Q1?.press&&p!==Q1?.cover&&(Q1?p.role==='mid'||p.role==='front':p.role!=='back')&&!(p.stun>0)&&(p.cap??90)>50).sort((p,q)=>dist(p,b)-dist(q,b)).slice(Q1?0:1,(m.org>.85?3:2)-(Q1?1:0)).filter(p=>dist(p,b)<15&&(p.cap??90)>52):[];
     let guard1=null;if(Q1)guard1=Q1.cover===pal?null:Q1.cover;else if(ours&&!m.held){let d=15+iq*5;const c0=nearest(1,b);for(const p of m.team)if(p.side&&p.n&&p!==c0&&p!==pal&&p.role!=='front'&&!(p.stun>0)&&p.x<b.x+1.5){const q=Math.hypot(p.x-b.x+4.8,p.y-b.y-(34-b.y)*.3);if(q<d){d=q;guard1=p}}}
     // Somebody fills in when a center back is pulled out.
@@ -6014,7 +6017,7 @@ html{background:#0a1030}#boot{position:fixed;inset:0;z-index:200;background:#0a1
       else if(p===guard1)Q1?move(p,Q1.cx,Q1.cy,legsOf(p)*(.86+iq*.08+.05*Q1.u),dt):move(p,b.x-4.8,b.y+(34-b.y)*.3,legsOf(p)*(.86+iq*.08),dt);
       else if(p===pal&&dist(p,b)<9+iq*7+tac[1].press*5*clamp(((p.cap??90)-45)/30,.3,1)+(b.x<33?Math.min(3,m.long10||0)*m.org*1.6:0))move(p,see.x-2.6,see.y+(34-see.y)*.12,(4.6+iq*1.5)*GAIT18,dt);
       else if((p===chase&&!attack)||(p===support&&attack)||(!m.owner&&!m.delivery?.target&&(p===support&&!m.knock||p===chase))){
-        if(p.side)move(p,see.x-(ours?.9+iq*.4:0)+(ours?(m.owner?.vx||0)*(.25+iq*.2):0),see.y+(ours?(m.owner?.vy||0)*(.25+iq*.2):0),(q9=>q9&&Math.sin(m.time*1.15+p.n*1.7)>2*(D10().commit+(Q1?.u||0)*.12)-1?Math.min(legsOf(p)*.8,Math.max(3,Math.hypot(m.owner?.vx||0,m.owner?.vy||0)*.94)):legsOf(p)*(ours?D10().chase:.95)+iq*.25)(ours&&dist(p,b)<4.5),dt);else if(Q0&&p===Q0.press)meet20(p,Q0,dt);else {const back=attack&&m.owner&&!m.held&&(b.x<GEO.L*.62||p.role==='back'&&dist(p,b)>2.5)&&tac[0].press<=0&&!m.solo;move(p,b.x+(back?4.5:attack&&m.owner?.9:0),b.y+(back?(34-b.y)*.12:0),legsOf(p)*.93+tac[0].press*.4,dt)}
+        if(p.side&&Q1&&p===Q1.press&&ours&&dist(p,b)>4.2&&p.x<b.x+.5)meet20(p,Q1,dt);else if(p.side)move(p,see.x-(ours?.9+iq*.4:0)+(ours?(m.owner?.vx||0)*(.25+iq*.2):0),see.y+(ours?(m.owner?.vy||0)*(.25+iq*.2):0),(q9=>q9&&Math.sin(m.time*1.15+p.n*1.7)>2*(D10().commit+((EDGE20[career()?.level]??.6)>.8?(Q1?.u||0)*.12:0))-1?Math.min(legsOf(p)*.8,Math.max(3,Math.hypot(m.owner?.vx||0,m.owner?.vy||0)*.94)):legsOf(p)*(ours?D10().chase:.95)+iq*.25)(ours&&dist(p,b)<4.5),dt);else if(Q0&&p===Q0.press)meet20(p,Q0,dt);else {const back=attack&&m.owner&&!m.held&&(b.x<GEO.L*.62||p.role==='back'&&dist(p,b)>2.5)&&tac[0].press<=0&&!m.solo;move(p,b.x+(back?4.5:attack&&m.owner?.9:0),b.y+(back?(34-b.y)*.12:0),legsOf(p)*.93+tac[0].press*.4,dt)}
       }else{
         const offset=clamp((b.x-31)*.69,-12,42);
         let tx=clamp(p.baseX+offset,3,GEO.L-3),ty=p.baseY+(b.y-34)*.24+Math.sin(m.time+p.n);
